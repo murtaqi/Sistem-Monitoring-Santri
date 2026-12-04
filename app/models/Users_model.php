@@ -23,6 +23,16 @@
             return $this->db->resultSet();
         }
 
+        public function getOrtuIdByName($namaLengkap){
+            if ($namaLengkap === '') {
+                return 0;
+            }
+            $this->db->query("SELECT id_user FROM " . $this->table . " WHERE nama_lengkap = :nama_lengkap AND role = 'ortu' LIMIT 1");
+            $this->db->bind(':nama_lengkap', $namaLengkap);
+            $row = $this->db->single();
+            return $row && isset($row['id_user']) ? (int) $row['id_user'] : 0;
+        }
+
         public function getUserByUsername($username){
             $this->db->query('SELECT * FROM '.$this->table.' WHERE username=:username');
             $this->db->bind(':username', $username);

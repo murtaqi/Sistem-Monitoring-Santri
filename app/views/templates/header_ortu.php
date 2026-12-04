@@ -1,35 +1,44 @@
 <?php
-$sidebarMenus = [
-    'absensi' => ['label' => 'Absensi Anak', 'key' => 'absensi'],
-    'hafalan' => ['label' => 'Hafalan Anak', 'key' => 'hafalan'],
-    'pelanggaran' => ['label' => 'Pelanggaran Anak', 'key' => 'pelanggaran'],
-];
 $currentUser = $_SESSION['user'] ?? '';
-$userName = htmlspecialchars($currentUser ?? 'Pengguna');
+$userName = htmlspecialchars($currentUser ?? 'Pengguna', ENT_QUOTES, 'UTF-8');
+$currentPage = $data['judul'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($data['judul'] ?? 'Admin', ENT_QUOTES, 'UTF-8') ?> | Monitoring Santri</title>
-    <link rel="stylesheet" href="<?= BASEURL ?>/css/style.css">
-    <link rel="stylesheet" href="<?= BASEURL; ?>/css/bootstrap.css">
+    <title><?= htmlspecialchars($data['judul'] ?? 'Orang Tua', ENT_QUOTES, 'UTF-8') ?> | Monitoring Santri</title>
+    <link rel="stylesheet" href="<?= BASEURL ?>/css/bootstrap.css">
+    <link rel="stylesheet" href="<?= BASEURL ?>/css/style.css?v=<?= @filemtime(__DIR__ . '/../../../public/css/style.css') ?: '2' ?>">
 </head>
 <body>
     <div class="layout">
-        <aside class="sidebar" aria-label="Menu admin">
+        <aside class="sidebar" aria-label="Menu orang tua">
             <div class="brand">
-                <div><strong>Monitoring Santri</strong><small>Panel Administrasi</small></div>
+                <div><strong>Monitoring Santri</strong><small>Panel Orang Tua</small></div>
             </div>
-            <p class="nav-label">MASTER DATA</p>
+            <p class="nav-label">NAVIGASI</p>
             <nav aria-label="Navigasi utama">
-                <?php foreach ($sidebarMenus as $sidebarController => $sidebarMenu): ?>
-                <a class="nav-item" href="<?= htmlspecialchars($sidebarController) ?>"<?= array_key_exists($sidebarMenu['key'], $data) ? ' aria-current="page"' : '' ?>>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5.65"/></svg>
-                    <?= htmlspecialchars($sidebarMenu['label'], ENT_QUOTES, 'UTF-8') ?>
+                <a class="nav-item" href="<?= BASEURL ?>/Ortu"<?= $currentPage === 'Dashboard Ortu' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Dashboard
                 </a>
-                <?php endforeach; ?>
+            </nav>
+            <p class="nav-label">MONITORING ANAK</p>
+            <nav aria-label="Monitoring anak">
+                <a class="nav-item" href="<?= BASEURL ?>/Ortu/absensi"<?= $currentPage === 'Absensi Anak' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Absensi Anak
+                </a>
+                <a class="nav-item" href="<?= BASEURL ?>/Ortu/hafalan"<?= $currentPage === 'Hafalan Anak' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    Hafalan Anak
+                </a>
+                <a class="nav-item" href="<?= BASEURL ?>/Ortu/pelanggaran"<?= $currentPage === 'Pelanggaran Anak' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Pelanggaran Anak
+                </a>
             </nav>
         </aside>
         <div class="workspace">
@@ -37,4 +46,4 @@ $userName = htmlspecialchars($currentUser ?? 'Pengguna');
                 <span class="topbar-label">Sistem Monitoring Santri</span>
                 <div class="profile"><span class="avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($currentUser ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?></span><?= $userName ?><a class="logout-link" href="<?= BASEURL ?>/Auth/logout">Keluar</a></div>
             </header>
-            <main id="data-admin">
+            <main>

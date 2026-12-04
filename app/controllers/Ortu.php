@@ -14,9 +14,14 @@
             $this->view('templates/footer');
         }
 
+        private function getLoggedInOrtuId() {
+            return $this->model('Users_model')->getOrtuIdByName($_SESSION['user'] ?? '');
+        }
+
         public function absensi() {
+            $idOrtu = $this->getLoggedInOrtuId();
             $data['judul'] = 'Absensi Anak';
-            $data['absensi'] = $this->model('Absensi_model')->getAll();
+            $data['absensi'] = $this->model('Absensi_model')->getAllByOrtu($idOrtu);
 
             $this->view('templates/header_ortu', $data);
             $this->view('ortu/absensi', $data);
@@ -24,8 +29,9 @@
         }
 
         public function hafalan() {
+            $idOrtu = $this->getLoggedInOrtuId();
             $data['judul'] = 'Hafalan Anak';
-            $data['hafalan'] = $this->model('Hafalan_model')->getAll();
+            $data['hafalan'] = $this->model('Hafalan_model')->getAllByOrtu($idOrtu);
 
             $this->view('templates/header_ortu', $data);
             $this->view('ortu/hafalan', $data);
@@ -33,8 +39,9 @@
         }
 
         public function pelanggaran() {
+            $idOrtu = $this->getLoggedInOrtuId();
             $data['judul'] = 'Pelanggaran Anak';
-            $data['pelanggaran'] = $this->model('Pelanggaran_model')->getAll();
+            $data['pelanggaran'] = $this->model('Pelanggaran_model')->getAllByOrtu($idOrtu);
 
             $this->view('templates/header_ortu', $data);
             $this->view('ortu/pelanggaran', $data);

@@ -21,6 +21,12 @@
             return $this->db->resultSet();
         }
 
+        public function getAllByOrtu($idOrtu){
+            $this->db->query('SELECT santri.*, absensi.* FROM ' . $this->table . ' JOIN santri ON santri.id_santri = absensi.id_santri WHERE santri.id_ortu = :id_ortu ORDER BY absensi.tanggal DESC, absensi.id_absensi DESC');
+            $this->db->bind(':id_ortu', (int) $idOrtu);
+            return $this->db->resultSet();
+        }
+
         public function getByIdAndGuru($idAbsensi, $idGuru){
             $this->db->query('SELECT * FROM ' . $this->table . ' WHERE id_absensi = :id_absensi AND id_guru = :id_guru LIMIT 1');
             $this->db->bind(':id_absensi', (int) $idAbsensi);
