@@ -71,4 +71,12 @@
             }
             return null;
         }
+
+        public function catatLog($aktivitas, $modul, $keterangan){
+            try {
+                $this->model('Log_model')->catatLog($aktivitas, $modul, $keterangan);
+            } catch (Throwable $e) {
+                // Abaikan jika tabel activity_logs belum dibuat agar alur utama tetap berjalan
+            }
+        }
     }

@@ -13,7 +13,9 @@
                 if(password_verify($_POST['password'], $user['password'])){
                     $_SESSION['login'] = true;
                     $_SESSION['user'] = $user['nama_lengkap'];
+                    $_SESSION['username'] = $user['username'];
                     $_SESSION['role'] = $user['role'];
+                    $this->catatLog('LOGIN', 'Auth', 'Login sebagai ' . $user['role']);
                     $this->redirectToDashboard();
                 }
             }
@@ -23,6 +25,7 @@
         }
 
         public function logout(){
+            $this->catatLog('LOGOUT', 'Auth', 'User logout');
             $_SESSION = [];
             session_unset();
             session_destroy();

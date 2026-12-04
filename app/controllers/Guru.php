@@ -95,6 +95,7 @@
                 'catatan' => $_POST['catatan'] ?? '',
             ];
             if ($this->model('Absensi_model')->addAbsensi($payload) > 0) {
+                $this->catatLog('CREATE', 'Absensi', 'Menambah absensi santri ID #' . $base['id_santri'] . ' (' . $status . ')');
                 $this->redirectGuru('absensi', 'Absensi Berhasil Ditambahkan', 'success');
             }
             $this->redirectGuru('absensi', 'Absensi Gagal Ditambahkan', 'danger');
@@ -116,12 +117,14 @@
                 'status_kehadiran' => $status,
                 'catatan' => $_POST['catatan'] ?? '',
             ]);
+            $this->catatLog('UPDATE', 'Absensi', 'Mengubah absensi #' . $idAbsensi . ' (' . $status . ')');
             $this->redirectGuru('absensi', 'Absensi Berhasil Diubah', 'success');
         }
 
         public function deleteAbsensi($id = 0) {
             $idGuru = $this->getLoggedInGuruId();
             if ((int) $id > 0 && $this->model('Absensi_model')->deleteAbsensi((int) $id, $idGuru) > 0) {
+                $this->catatLog('DELETE', 'Absensi', 'Menghapus absensi #' . (int) $id);
                 $this->redirectGuru('absensi', 'Absensi Berhasil Dihapus', 'success');
             }
             $this->redirectGuru('absensi', 'Absensi Gagal Dihapus', 'danger');
@@ -156,6 +159,7 @@
                 'nilai_kelancaran' => $nilai,
             ];
             if ($this->model('Hafalan_model')->addHafalan($payload) > 0) {
+                $this->catatLog('CREATE', 'Hafalan', 'Menambah hafalan santri ID #' . $base['id_santri'] . ' (' . $surah . ' Juz ' . $juz . ')');
                 $this->redirectGuru('hafalan', 'Hafalan Berhasil Ditambahkan', 'success');
             }
             $this->redirectGuru('hafalan', 'Hafalan Gagal Ditambahkan', 'danger');
@@ -184,12 +188,14 @@
                 'status_setoran' => $statusSetoran,
                 'nilai_kelancaran' => $nilai,
             ]);
+            $this->catatLog('UPDATE', 'Hafalan', 'Mengubah hafalan #' . $idHafalan . ' (' . $surah . ' Juz ' . $juz . ')');
             $this->redirectGuru('hafalan', 'Hafalan Berhasil Diubah', 'success');
         }
 
         public function deleteHafalan($id = 0) {
             $idGuru = $this->getLoggedInGuruId();
             if ((int) $id > 0 && $this->model('Hafalan_model')->deleteHafalan((int) $id, $idGuru) > 0) {
+                $this->catatLog('DELETE', 'Hafalan', 'Menghapus hafalan #' . (int) $id);
                 $this->redirectGuru('hafalan', 'Hafalan Berhasil Dihapus', 'success');
             }
             $this->redirectGuru('hafalan', 'Hafalan Gagal Dihapus', 'danger');
@@ -220,6 +226,7 @@
                 'status_sanksi' => $statusSanksi,
             ];
             if ($this->model('Pelanggaran_model')->addPelanggaran($payload) > 0) {
+                $this->catatLog('CREATE', 'Pelanggaran', 'Mencatat pelanggaran santri ID #' . $base['id_santri'] . ' (' . $jenis . ')');
                 $this->redirectGuru('pelanggaran', 'Pelanggaran Berhasil Ditambahkan', 'success');
             }
             $this->redirectGuru('pelanggaran', 'Pelanggaran Gagal Ditambahkan', 'danger');
@@ -244,12 +251,14 @@
                 'sanksi' => $sanksi,
                 'status_sanksi' => $statusSanksi,
             ]);
+            $this->catatLog('UPDATE', 'Pelanggaran', 'Mengubah pelanggaran #' . $idPelanggaran . ' (' . $statusSanksi . ')');
             $this->redirectGuru('pelanggaran', 'Pelanggaran Berhasil Diubah', 'success');
         }
 
         public function deletePelanggaran($id = 0) {
             $idGuru = $this->getLoggedInGuruId();
             if ((int) $id > 0 && $this->model('Pelanggaran_model')->deletePelanggaran((int) $id, $idGuru) > 0) {
+                $this->catatLog('DELETE', 'Pelanggaran', 'Menghapus pelanggaran #' . (int) $id);
                 $this->redirectGuru('pelanggaran', 'Pelanggaran Berhasil Dihapus', 'success');
             }
             $this->redirectGuru('pelanggaran', 'Pelanggaran Gagal Dihapus', 'danger');

@@ -62,6 +62,7 @@
             $_POST['id_ortu'] = $idOrtu;
 
             if($santriModel->addSantri($_POST) > 0){
+                $this->catatLog('CREATE', 'Santri', 'Menambah santri: ' . $namaSantri . ' (' . $nis . ')');
                 Flasher::setFlash('Santri Berhasil Ditambahkan', 'success');
             }else{
                 Flasher::setFlash('Santri Gagal Ditambahkan', 'danger');
@@ -117,6 +118,7 @@
             }
 
             if($santriModel->updateSantri($_POST) >= 0){
+                $this->catatLog('UPDATE', 'Santri', 'Mengubah santri: ' . $namaSantri . ' (' . $nis . ')');
                 Flasher::setFlash('Santri Berhasil Diupdate', 'success');
             }else{
                 Flasher::setFlash('Santri Gagal Diupdate', 'danger');
@@ -136,7 +138,12 @@
                 exit;
             }
 
-            if($this->model('Santri_model')->deleteSantri($idSantri) > 0){
+            $santriModel = $this->model('Santri_model');
+            $existing = $santriModel->getById($idSantri);
+
+            if($santriModel->deleteSantri($idSantri) > 0){
+                $namaHapus = $existing['nama_santri'] ?? ('ID #' . $idSantri);
+                $this->catatLog('DELETE', 'Santri', 'Menghapus santri: ' . $namaHapus);
                 Flasher::setFlash('Santri Berhasil Dihapus', 'success');
             }else{
                 Flasher::setFlash('Santri Gagal Dihapus', 'danger');

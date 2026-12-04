@@ -58,6 +58,10 @@ $currentPage = $data['judul'] ?? '';
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/></svg>
                     Laporan Kondisi Santri
                 </a>
+                <a class="nav-item" href="<?= BASEURL ?>/Admin/logAktivitas"<?= $currentPage === 'Log Aktivitas' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+                    Log Aktivitas
+                </a>
             </nav>
         </aside>
         <div class="workspace">

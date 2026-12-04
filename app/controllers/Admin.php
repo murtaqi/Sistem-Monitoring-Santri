@@ -173,6 +173,20 @@
             $this->view('templates/footer');
         }
 
+        public function logAktivitas() {
+            $keyword = trim((string) ($_GET['keyword'] ?? ''));
+            $aktivitas = trim((string) ($_GET['aktivitas'] ?? ''));
+
+            $data['judul'] = 'Log Aktivitas';
+            $data['keyword'] = $keyword;
+            $data['aktivitas'] = $aktivitas;
+            $data['logs'] = $this->model('Log_model')->getLogs($keyword, $aktivitas);
+
+            $this->view('templates/header_admin', $data);
+            $this->view('admin/log_aktivitas', $data);
+            $this->view('templates/footer');
+        }
+
         public function tambahUser(){
             $username = $this->model('Users_model')->getUserByUsername($_POST['username']);
             if($username){
@@ -188,6 +202,8 @@
             }
 
             if($this->model('Users_model')->addUser($_POST) > 0){
+                $roleLabel = ucfirst((string)($_POST['role'] ?? 'User'));
+                $this->catatLog('CREATE', 'User (' . $roleLabel . ')', 'Menambah: ' . ($_POST['nama_lengkap'] ?? $_POST['username'] ?? ''));
                 Flasher::setFlash('User Berhasil Ditambahkan', 'success');
                 header('Location: '.BASEURL.'/Admin');
                 exit;
@@ -219,6 +235,8 @@
             }
 
             if($this->model('Users_model')->updateUser($_POST) > 0){
+                $roleLabel = ucfirst((string)$role);
+                $this->catatLog('UPDATE', 'User (' . $roleLabel . ')', 'Mengubah: ' . ($_POST['nama_lengkap'] ?? $_POST['username'] ?? ''));
                 Flasher::setFlash('User Berhasil diupdate', 'success');
                 header('Location: '.$redirect);
                 exit;
@@ -237,7 +255,13 @@
                 default => BASEURL.'/Admin',     
             };
 
-            if($this->model('Users_model')->deleteUser($id) > 0){
+            $userModel = $this->model('Users_model');
+            $targetUser = $userModel->getUserById($id);
+
+            if($userModel->deleteUser($id) > 0){
+                $roleLabel = ucfirst((string)($role ?: ($targetUser['role'] ?? 'User')));
+                $namaTarget = $targetUser['nama_lengkap'] ?? ($targetUser['username'] ?? ('ID #' . $id));
+                $this->catatLog('DELETE', 'User (' . $roleLabel . ')', 'Menghapus: ' . $namaTarget);
                 Flasher::setFlash('User Berhasil dihapus', 'success');
                 header('Location: '.$redirect);
                 exit;

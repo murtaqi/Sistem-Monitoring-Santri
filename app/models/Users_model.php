@@ -39,6 +39,12 @@
             return $this->db->single();
         }
 
+        public function getUserById($id){
+            $this->db->query('SELECT * FROM '.$this->table.' WHERE id_user=:id LIMIT 1');
+            $this->db->bind(':id', (int)$id);
+            return $this->db->single();
+        }
+
         public function addUser($data){
             $username      = strtolower($data['username']);
             $password      = password_hash($data['password'], PASSWORD_DEFAULT);
