@@ -9,10 +9,6 @@ $totalSantri = (int)($data['total_santri'] ?? 0);
 $totalHafalan = (int)($data['total_hafalan'] ?? 0);
 $totalPelanggaranBelumSelesai = (int)($data['total_pelanggaran_belum_selesai'] ?? 0);
 
-$queryParams = $_GET;
-unset($queryParams['url'], $queryParams['export']);
-$exportQuery = http_build_query($queryParams);
-$exportHref = BASEURL . '/Admin/laporanSantri?' . ($exportQuery !== '' ? $exportQuery . '&' : '') . 'export=csv';
 ?>
 <p class="breadcrumb no-print">Laporan <span aria-hidden="true">/</span> Laporan Kondisi Santri</p>
 <h1>Laporan Kondisi Santri</h1>
@@ -40,10 +36,6 @@ $exportHref = BASEURL . '/Admin/laporanSantri?' . ($exportQuery !== '' ? $export
     </div>
 </section>
 
-<div class="d-flex gap-2 mb-3 no-print">
-    <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">Print</button>
-    <a class="btn btn-outline-success btn-sm" href="<?= $exportHref ?>">Export CSV</a>
-</div>
 
 <section class="card" aria-labelledby="laporan-santri-title">
     <div class="card-heading">

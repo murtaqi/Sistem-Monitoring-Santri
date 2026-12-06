@@ -80,9 +80,9 @@ $escape = static function ($value) {
 <div class="modal fade" id="modalGuru" tabindex="-1" aria-labelledby="modalGuruLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header" style="background:var(--green); color:#fff;">
+            <div class="modal-header">
                 <h5 class="modal-title" id="modalGuruLabel">Tambah Guru</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form action="<?= BASEURL ?>/Admin/tambahUser" method="post" id="formGuru">
                 <div class="modal-body">

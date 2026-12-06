@@ -46,6 +46,12 @@
             return (bool) $this->db->single();
         }
 
+        public function ortuSudahTerhubung($idOrtu){
+            $this->db->query('SELECT id_santri FROM ' . $this->table . ' WHERE id_ortu = :id_ortu LIMIT 1');
+            $this->db->bind(':id_ortu', (int) $idOrtu);
+            return (bool) $this->db->single();
+        }
+
         public function addSantri($data){
             $targetJuz = isset($data['target_juz']) && $data['target_juz'] !== '' ? (int) $data['target_juz'] : 0;
             $kontak = isset($data['kontak']) && trim((string) $data['kontak']) !== '' ? trim((string) $data['kontak']) : null;

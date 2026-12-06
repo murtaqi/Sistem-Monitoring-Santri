@@ -12,12 +12,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const roleValue = configEl.dataset.role || '';
     const fieldMap = JSON.parse(configEl.dataset.fieldMap || '{}');
 
+    // Validate strings so leading zeroes and short contact numbers stay intact.
+    const numericFields = !isUserMode && form
+        ? Array.from(form.querySelectorAll('[data-digits-only]'))
+        : [];
+    const validateDigits = input => {
+        const invalid = /[^0-9]/.test(input.value);
+        input.setCustomValidity(invalid ? 'masukkan angka' : '');
+        input.classList.toggle('is-invalid', invalid);
+        if (invalid) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+    };
+    numericFields.forEach(input => {
+        input.addEventListener('input', () => validateDigits(input));
+        input.addEventListener('change', () => validateDigits(input));
+        input.addEventListener('invalid', () => validateDigits(input));
+    });
+    const clearNumericErrors = () => {
+        numericFields.forEach(input => {
+            input.setCustomValidity('');
+            input.classList.remove('is-invalid');
+            input.removeAttribute('aria-invalid');
+        });
+    };
+    const setAvailableParents = currentValue => {
+        if (!form || isUserMode) return;
+        form.querySelectorAll('#id_ortu option[data-parent-assigned]').forEach(option => {
+            const unavailable = option.dataset.parentAssigned === 'true' && option.value !== currentValue;
+            option.hidden = unavailable;
+            option.disabled = unavailable;
+        });
+    };
+    const setLegacyClasses = currentValue => {
+        if (!form || isUserMode) return;
+        form.querySelectorAll('[data-legacy-class]').forEach(option => {
+            option.disabled = option.value !== currentValue;
+            option.hidden = option.disabled;
+        });
+    };
+
+
     if (btnTambah && form) {
         btnTambah.addEventListener('click', () => {
             form.action = BASEURL + configEl.dataset.tambahUrl;
             if (title) title.textContent = configEl.dataset.tambahTitle;
             if (submitBtn) submitBtn.textContent = 'Tambah Data';
             form.reset();
+            setLegacyClasses('');
+            setAvailableParents('');
+            clearNumericErrors();
             if (idField) idField.value = '';
 
             if (isUserMode) {
@@ -39,6 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) submitBtn.textContent = 'Simpan Perubahan';
             if (idField) idField.value = btn.dataset.id || '';
 
+            setLegacyClasses(btn.dataset.kelas || '');
+            setAvailableParents(btn.dataset.ortu || '');
+            clearNumericErrors();
             Object.entries(fieldMap).forEach(([elementId, datasetKey]) => {
                 const el = document.getElementById(elementId);
                 if (el) el.value = btn.dataset[datasetKey] || '';
@@ -69,7 +115,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = Array.from(document.querySelectorAll('[data-row]'));
     const records = rows.map(row => ({
         row,
-        text: Array.from(row.cells).slice(1).map(c => c.textContent).join(' ').toLocaleLowerCase('id')
+        text: Array.from(row.cells)
+            .slice(1)
+            .filter(c => !c.classList.contains('actions'))
+            .map(c => c.textContent.replace(/\s+/g, ' ').trim())
+            .join(' ')
+            .toLocaleLowerCase('id')
     }));
     const prev = document.getElementById('tbl-prev');
     const next = document.getElementById('tbl-next');
@@ -85,12 +136,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const render = () => {
         const kw = search.value.trim().toLocaleLowerCase('id');
         const matches = records.filter(r => r.text.includes(kw));
-        const size = Number(limit.value);
+        const size = Number(limit?.value) || 10;
         const pages = Math.max(1, Math.ceil(matches.length / size));
         page = Math.min(page, pages);
         const start = (page - 1) * size;
 
-        rows.forEach(r => { r.row.hidden = true; });
+        rows.forEach(row => { row.hidden = true; });
         matches.slice(start, start + size).forEach((r, i) => {
             r.row.hidden = false;
             r.row.cells[0].textContent = start + i + 1;
@@ -112,8 +163,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (next) next.disabled = page >= pages;
     };
 
-    search.addEventListener('input', () => { page = 1; render(); });
-    limit.addEventListener('change', () => { page = 1; render(); });
+    const resetAndRender = () => { page = 1; render(); };
+    search.addEventListener('input', resetAndRender);
+    search.addEventListener('search', resetAndRender);
+    if (limit) limit.addEventListener('change', resetAndRender);
     if (prev) prev.addEventListener('click', () => { if (page > 1) { page--; render(); } });
     if (next) next.addEventListener('click', () => { page++; render(); });
     render();

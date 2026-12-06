@@ -117,7 +117,7 @@ $defaultEmptyText = $tableConfig['emptyText'] ?? 'Data akan ditampilkan di sini 
         const pages = Math.max(1, Math.ceil(matches.length / size));
         page = Math.min(page, pages);
         const start = (page - 1) * size;
-        rows.forEach(r => { r.row.hidden = true; });
+        rows.forEach(row => { row.hidden = true; });
         matches.slice(start, start + size).forEach((r, i) => {
             r.row.hidden = false;
             r.row.cells[0].textContent = start + i + 1;

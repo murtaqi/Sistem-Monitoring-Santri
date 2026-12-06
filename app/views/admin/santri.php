@@ -1,6 +1,15 @@
 <?php
 $records = $data['records'] ?? [];
 $ortuList = $data['ortu'] ?? [];
+$ortuTerpakai = array_fill_keys(array_map('intval', array_column($records, 'id_ortu')), true);
+$kelasOptions = [];
+for ($tingkat = 1; $tingkat <= 9; $tingkat++) {
+    $jenjang = $tingkat <= 6 ? 'SD' : 'SMP';
+    foreach (['A', 'B', 'C'] as $rombel) {
+        $kelasOptions[$tingkat . $rombel] = $tingkat . ' ' . $jenjang . ' - ' . $rombel;
+    }
+}
+$kelasLama = array_values(array_diff(array_unique(array_column($records, 'kelas')), array_keys($kelasOptions)));
 $escape = static function ($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
@@ -97,16 +106,17 @@ $escape = static function ($value) {
 <div class="modal fade" id="modalSantri" tabindex="-1" aria-labelledby="modalSantriLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header" style="background:var(--green); color:#fff;">
+            <div class="modal-header">
                 <h5 class="modal-title" id="modalSantriLabel">Tambah Santri</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form action="<?= BASEURL ?>/Santri/tambahSantri" method="post" id="formSantri">
                 <div class="modal-body">
                     <input type="hidden" id="id_santri" name="id_santri">
                     <div class="mb-3">
                         <label for="nis" class="form-label">NIS</label>
-                        <input type="text" class="form-control" id="nis" name="nis" required placeholder="Masukkan NIS santri">
+                        <input type="text" class="form-control" id="nis" name="nis" inputmode="numeric" pattern="[0-9]+" data-digits-only aria-describedby="nis-error" required placeholder="Masukkan NIS santri">
+                        <div id="nis-error" class="invalid-feedback" aria-live="polite">masukkan angka</div>
                     </div>
                     <div class="mb-3">
                         <label for="nama_santri" class="form-label">Nama Santri</label>
@@ -114,7 +124,15 @@ $escape = static function ($value) {
                     </div>
                     <div class="mb-3">
                         <label for="kelas" class="form-label">Kelas</label>
-                        <input type="text" class="form-control" id="kelas" name="kelas" required placeholder="Contoh: 7A, 8B, 9C">
+                        <select class="form-select" id="kelas" name="kelas" required>
+                            <option value="">Pilih kelas</option>
+                            <?php foreach ($kelasOptions as $value => $label): ?>
+                                <option value="<?= $escape($value) ?>"><?= $escape($label) ?></option>
+                            <?php endforeach; ?>
+                            <?php foreach ($kelasLama as $value): ?>
+                                <option value="<?= $escape($value) ?>" data-legacy-class hidden disabled><?= $escape($value) ?> (data lama)</option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label for="target_juz" class="form-label">Target Juz</label>
@@ -125,7 +143,8 @@ $escape = static function ($value) {
                         <select class="form-select" id="id_ortu" name="id_ortu" required>
                             <option value="">-- Pilih Orang Tua --</option>
                             <?php foreach ($ortuList as $ortu): ?>
-                                <option value="<?= $escape($ortu['id_user'] ?? '') ?>">
+                                <?php $sudahTerpakai = isset($ortuTerpakai[(int) ($ortu['id_user'] ?? 0)]); ?>
+                                <option value="<?= $escape($ortu['id_user'] ?? '') ?>" data-parent-assigned="<?= $sudahTerpakai ? 'true' : 'false' ?>"<?= $sudahTerpakai ? ' hidden disabled' : '' ?>>
                                     <?= $escape($ortu['nama_lengkap'] ?? '') ?> (<?= $escape($ortu['username'] ?? '') ?>)
                                 </option>
                             <?php endforeach; ?>
@@ -133,7 +152,8 @@ $escape = static function ($value) {
                     </div>
                     <div class="mb-3">
                         <label for="kontak" class="form-label">Kontak Orang Tua</label>
-                        <input type="text" class="form-control" id="kontak" name="kontak" placeholder="Nomor telepon orang tua">
+                        <input type="tel" class="form-control" id="kontak" name="kontak" inputmode="numeric" pattern="[0-9]*" data-digits-only aria-describedby="kontak-error" placeholder="Nomor telepon orang tua">
+                        <div id="kontak-error" class="invalid-feedback" aria-live="polite">masukkan angka</div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -159,5 +179,9 @@ $escape = static function ($value) {
      data-field-map='{"nis":"nis","nama_santri":"nama","kelas":"kelas","target_juz":"juz","id_ortu":"ortu","kontak":"kontak"}'
      data-search-id="santri-search"
      data-limit-id="santri-limit"
-     data-entity-label="santri"></div>
-<script src="<?= BASEURL ?>/js/admin-data.js"></script>
+     data-entity-label="santri"
+     data-empty-found-title="Santri tidak ditemukan"
+     data-empty-default-title="Belum ada data santri"
+     data-empty-found-text="Coba gunakan kata kunci lain."
+     data-empty-default-text="Data santri akan ditampilkan di sini setelah tersedia."></div>
+<script src="<?= BASEURL ?>/js/admin-data.js?v=<?= @filemtime(__DIR__ . '/../../../public/js/admin-data.js') ?: '2' ?>"></script>

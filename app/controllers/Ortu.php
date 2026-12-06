@@ -7,7 +7,14 @@
         
         public function index() {
             $data['judul'] = 'Dashboard Ortu';
-            $data['ortu'] = $this->model('Users_model')->getAllOrtu();
+            $idOrtu = $this->getLoggedInOrtuId();
+            $data['santri'] = array_values(array_filter(
+                $this->model('Santri_model')->getAll(),
+                static fn($row) => (int) ($row['id_ortu'] ?? 0) === (int) $idOrtu
+            ));
+            $data['absensi'] = $this->model('Absensi_model')->getAllByOrtu($idOrtu);
+            $data['hafalan'] = $this->model('Hafalan_model')->getAllByOrtu($idOrtu);
+            $data['pelanggaran'] = $this->model('Pelanggaran_model')->getAllByOrtu($idOrtu);
 
             $this->view('templates/header_ortu', $data);
             $this->view('ortu/index', $data);

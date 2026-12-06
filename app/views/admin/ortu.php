@@ -80,9 +80,9 @@ $escape = static function ($value) {
 <div class="modal fade" id="modalOrtu" tabindex="-1" aria-labelledby="modalOrtuLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header" style="background:var(--green); color:#fff;">
+            <div class="modal-header">
                 <h5 class="modal-title" id="modalOrtuLabel">Tambah Orang Tua</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form action="<?= BASEURL ?>/Admin/tambahUser" method="post" id="formOrtu">
                 <div class="modal-body">
@@ -129,5 +129,9 @@ $escape = static function ($value) {
      data-field-map='{"nama_lengkap":"nama","username":"username"}'
      data-search-id="ortu-search"
      data-limit-id="ortu-limit"
-     data-entity-label="orang tua"></div>
-<script src="<?= BASEURL ?>/js/admin-data.js"></script>
+     data-entity-label="orang tua"
+     data-empty-found-title="Orang tua tidak ditemukan"
+     data-empty-default-title="Belum ada data orang tua"
+     data-empty-found-text="Coba gunakan kata kunci lain."
+     data-empty-default-text="Data orang tua akan ditampilkan di sini setelah tersedia."></div>
+<script src="<?= BASEURL ?>/js/admin-data.js?v=<?= @filemtime(__DIR__ . '/../../../public/js/admin-data.js') ?: '2' ?>"></script>

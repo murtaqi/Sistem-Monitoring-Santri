@@ -60,34 +60,34 @@ foreach ($urutanHafalan as $status) {
 }
 ?>
 <p class="breadcrumb">Dashboard <span aria-hidden="true">/</span> Sistem Informasi</p>
-<h1>Dashboard Sistem Informasi</h1>
+<h1>Ringkasan monitoring</h1>
 <p class="subtitle"><?= $escape($data['subtitle'] ?? 'Ringkasan data santri, kehadiran, dan pelanggaran.') ?></p>
 
 <section class="kpi-grid" aria-label="Ringkasan angka">
     <div class="kpi">
-        <span class="kpi-label">Total Santri Aktif</span>
+        <span class="kpi-label">Santri</span>
         <strong class="kpi-value"><?= (int)$data['totalSantri'] ?></strong>
-        <span class="kpi-note">terdaftar di tabel santri</span>
+        <span class="kpi-note">Terhubung dengan wali</span>
     </div>
     <div class="kpi kpi-hadir">
-        <span class="kpi-label">Santri Hadir</span>
+        <span class="kpi-label">Catatan hadir</span>
         <strong class="kpi-value"><?= $absensiCount['Hadir'] ?? 0 ?></strong>
-        <span class="kpi-note">dari <?= $totalAbsensi ?> catatan kehadiran</span>
+        <span class="kpi-note">Dari <?= $totalAbsensi ?> catatan</span>
     </div>
     <div class="kpi kpi-pelanggaran">
-        <span class="kpi-label">Total Pelanggaran</span>
-        <strong class="kpi-value"><?= (int)$data['totalPelanggaran'] ?></strong>
-        <span class="kpi-note"><?= (int)$data['pelanggaranBelumSelesai'] ?> belum selesai</span>
+        <span class="kpi-label">Pelanggaran belum selesai</span>
+        <strong class="kpi-value"><?= (int)$data['pelanggaranBelumSelesai'] ?></strong>
+        <span class="kpi-note">Dari <?= (int)$data['totalPelanggaran'] ?> kasus</span>
     </div>
     <div class="kpi kpi-sakit">
-        <span class="kpi-label">Tidak Hadir</span>
-        <strong class="kpi-value"><?= ($absensiCount['Izin'] ?? 0) + ($absensiCount['Sakit'] ?? 0) + ($absensiCount['Alpha'] ?? 0) ?></strong>
-        <span class="kpi-note">izin, sakit, dan alpha</span>
+        <span class="kpi-label">Setoran hafalan</span>
+        <strong class="kpi-value"><?= $totalHafalan ?></strong>
+        <span class="kpi-note">Seluruh catatan</span>
     </div>
 </section>
 
-<div class="chart-grid">
-    <section class="card" aria-labelledby="chart-kehadiran-title">
+<div class="chart-grid monitoring-charts">
+    <section class="card attendance-chart" aria-labelledby="chart-kehadiran-title">
         <div class="card-heading">
             <h2 id="chart-kehadiran-title">Statistik Kehadiran</h2>
             <span class="badge"><?= $totalAbsensi ?> catatan</span>
@@ -127,7 +127,7 @@ foreach ($urutanHafalan as $status) {
         </div>
     </section>
 
-    <section class="card" aria-labelledby="chart-bulanan-title" style="grid-column: 1 / -1;">
+    <section class="card trend-chart" aria-labelledby="chart-bulanan-title">
         <div class="card-heading">
             <h2 id="chart-bulanan-title">Tren Absensi per Bulan (<?= date('Y') ?>)</h2>
             <span class="badge">Bulan ini: <?= $totalBulanIni ?> catatan</span>

@@ -21,6 +21,30 @@
             return BASEURL . '/Admin/santri';
         }
 
+        private function validateSantriFields($redirect, $existing = null) {
+            $nis = trim((string) ($_POST['nis'] ?? ''));
+            $kontak = trim((string) ($_POST['kontak'] ?? ''));
+            $kelas = trim((string) ($_POST['kelas'] ?? ''));
+
+            if (!preg_match('/^[0-9]+$/D', $nis)) {
+                Flasher::setFlash('masukkan angka', 'danger');
+                header('Location: ' . $redirect);
+                exit;
+            }
+            if ($kontak !== '' && !preg_match('/^[0-9]+$/D', $kontak)) {
+                Flasher::setFlash('masukkan angka', 'danger');
+                header('Location: ' . $redirect);
+                exit;
+            }
+            // Unchanged legacy class names may still be saved on existing records.
+            $kelasLama = $existing['kelas'] ?? null;
+            if (!preg_match('/^[1-9][ABC]$/D', $kelas) && $kelas !== $kelasLama) {
+                Flasher::setFlash('Pilih kelas 1 sampai 9 dengan rombel A sampai C', 'danger');
+                header('Location: ' . $redirect);
+                exit;
+            }
+        }
+
         public function tambahSantri(){
             $redirect = $this->getRedirectUrl();
 
@@ -41,6 +65,8 @@
                 exit;
             }
 
+            $this->validateSantriFields($redirect);
+
             if($santriModel->getSantriByNis($nis)){
                 Flasher::setFlash('NIS Sudah Terdaftar', 'danger');
                 header('Location: ' . $redirect);
@@ -49,6 +75,12 @@
 
             if(!$santriModel->ortuExists($idOrtu)){
                 Flasher::setFlash('Orang tua tidak valid', 'danger');
+                header('Location: ' . $redirect);
+                exit;
+            }
+
+            if($santriModel->ortuSudahTerhubung($idOrtu)){
+                Flasher::setFlash('Orang tua sudah terhubung dengan santri lain', 'danger');
                 header('Location: ' . $redirect);
                 exit;
             }
@@ -100,6 +132,8 @@
                 exit;
             }
 
+            $this->validateSantriFields($redirect, $existing);
+
             $checkNis = $santriModel->getSantriByNis($nis);
             if($checkNis && (int)$checkNis['id_santri'] !== $idSantri){
                 Flasher::setFlash('NIS Sudah Digunakan Oleh Santri Lain', 'danger');
@@ -109,6 +143,13 @@
 
             if($idOrtu > 0 && !$santriModel->ortuExists($idOrtu)){
                 Flasher::setFlash('Orang tua tidak valid', 'danger');
+                header('Location: ' . $redirect);
+                exit;
+            }
+
+            // Keep the current relationship when editing an existing record.
+            if($idOrtu > 0 && $idOrtu !== (int) ($existing['id_ortu'] ?? 0) && $santriModel->ortuSudahTerhubung($idOrtu)){
+                Flasher::setFlash('Orang tua sudah terhubung dengan santri lain', 'danger');
                 header('Location: ' . $redirect);
                 exit;
             }

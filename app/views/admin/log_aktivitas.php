@@ -72,19 +72,19 @@ $jenisList = ['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT'];
                         <?php
                         $act = strtoupper((string)($row['activity'] ?? ''));
                         $badgeClass = match ($act) {
-                            'CREATE' => 'bg-success',
-                            'UPDATE' => 'bg-warning text-dark',
-                            'DELETE' => 'bg-danger',
-                            'LOGIN'  => 'bg-primary',
-                            'LOGOUT' => 'bg-secondary',
-                            default  => 'bg-dark',
+                            'CREATE' => 'activity-badge--info',
+                            'UPDATE' => 'activity-badge--warning',
+                            'DELETE' => 'activity-badge--danger',
+                            'LOGIN'  => 'activity-badge--success',
+                            'LOGOUT' => 'activity-badge--danger',
+                            default  => 'activity-badge--neutral',
                         };
                         ?>
                         <tr>
                             <td class="number"><?= $index + 1 ?></td>
                             <td><?= isset($row['waktu']) ? date('d-m-Y H:i', strtotime($row['waktu'])) : '-' ?></td>
                             <td class="admin-name"><?= $escape($row['username'] ?? '-') ?></td>
-                            <td><span class="badge <?= $badgeClass ?>"><?= $escape($act) ?></span></td>
+                            <td><span class="badge activity-badge <?= $badgeClass ?>"><?= $escape($act) ?></span></td>
                             <td><?= $escape($row['module'] ?? '-') ?></td>
                             <td><?= $escape($row['record_info'] ?? '-') ?></td>
                         </tr>

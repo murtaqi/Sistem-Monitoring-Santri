@@ -1,6 +1,6 @@
 <?php
 $currentUser = $_SESSION['user'] ?? '';
-$userName = htmlspecialchars($currentUser ?? 'Pengguna');
+$userName = htmlspecialchars($currentUser ?? 'Pengguna', ENT_QUOTES, 'UTF-8');
 $currentPage = $data['judul'] ?? '';
 ?>
 <!DOCTYPE html>
@@ -12,7 +12,7 @@ $currentPage = $data['judul'] ?? '';
     <link rel="stylesheet" href="<?= BASEURL ?>/css/bootstrap.css">
     <link rel="stylesheet" href="<?= BASEURL ?>/css/style.css?v=<?= @filemtime(__DIR__ . '/../../../public/css/style.css') ?: '2' ?>">
 </head>
-<body>
+<body class="role-admin">
     <div class="layout">
         <aside class="sidebar" aria-label="Menu admin">
             <div class="brand">
@@ -21,12 +21,8 @@ $currentPage = $data['judul'] ?? '';
             <p class="nav-label">NAVIGASI</p>
             <nav aria-label="Navigasi utama">
                 <a class="nav-item" href="<?= BASEURL ?>/Admin"<?= $currentPage === 'Dashboard Admin' ? ' aria-current="page"' : '' ?>>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                    Dashboard
-                </a>
-                <a class="nav-item" href="<?= BASEURL ?>/Admin/laporan"<?= $currentPage === 'Dashboard Sistem Informasi' ? ' aria-current="page"' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 5-7"/></svg>
-                    Dashboard Sistem Informasi
+                    Ringkasan monitoring
                 </a>
             </nav>
             <p class="nav-label">MASTER DATA</p>
@@ -56,7 +52,7 @@ $currentPage = $data['judul'] ?? '';
                 </a>
                 <a class="nav-item" href="<?= BASEURL ?>/Admin/laporanSantri"<?= $currentPage === 'Laporan Kondisi Santri' ? ' aria-current="page"' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z"/></svg>
-                    Laporan Kondisi Santri
+                    Kondisi Santri
                 </a>
                 <a class="nav-item" href="<?= BASEURL ?>/Admin/logAktivitas"<?= $currentPage === 'Log Aktivitas' ? ' aria-current="page"' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
@@ -66,11 +62,11 @@ $currentPage = $data['judul'] ?? '';
         </aside>
         <div class="workspace">
             <header class="topbar">
-                <span class="topbar-label">Sistem Monitoring Santri</span>
+                <span class="topbar-label"><strong>Monitoring Santri</strong><small>Administrasi</small></span>
                 <div class="profile">
                     <span class="avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($currentUser ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
-                    <?= $userName ?>
-                    <a class="logout-link" href="<?= BASEURL ?>/Auth/logout">Keluar</a>
+                    <span class="profile-name"><?= $userName ?></span>
+                    <a class="logout-link" href="<?= BASEURL ?>/Auth/logout" aria-label="Keluar akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 21H4V3h5M14 8l5 4-5 4M8 12h11"/></svg><span>Keluar</span></a>
                 </div>
             </header>
             <main>

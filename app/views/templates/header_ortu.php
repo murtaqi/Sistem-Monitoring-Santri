@@ -12,7 +12,7 @@ $currentPage = $data['judul'] ?? '';
     <link rel="stylesheet" href="<?= BASEURL ?>/css/bootstrap.css">
     <link rel="stylesheet" href="<?= BASEURL ?>/css/style.css?v=<?= @filemtime(__DIR__ . '/../../../public/css/style.css') ?: '2' ?>">
 </head>
-<body>
+<body class="role-ortu">
     <div class="layout">
         <aside class="sidebar" aria-label="Menu orang tua">
             <div class="brand">
@@ -43,7 +43,11 @@ $currentPage = $data['judul'] ?? '';
         </aside>
         <div class="workspace">
             <header class="topbar">
-                <span class="topbar-label">Sistem Monitoring Santri</span>
-                <div class="profile"><span class="avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($currentUser ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?></span><?= $userName ?><a class="logout-link" href="<?= BASEURL ?>/Auth/logout">Keluar</a></div>
+                <span class="topbar-label"><strong>Monitoring Santri</strong><small>Orang Tua</small></span>
+                <div class="profile">
+                    <span class="avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(substr($currentUser ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="profile-name"><?= $userName ?></span>
+                    <a class="logout-link" href="<?= BASEURL ?>/Auth/logout" aria-label="Keluar akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 21H4V3h5M14 8l5 4-5 4M8 12h11"/></svg><span>Keluar</span></a>
+                </div>
             </header>
             <main>

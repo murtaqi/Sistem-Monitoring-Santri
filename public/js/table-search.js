@@ -1,5 +1,19 @@
+// Labels keep all table fields readable when monitoring tables stack on phones.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.role-guru .table-wrap table, .role-ortu .table-wrap table').forEach(table => {
+        const labels = Array.from(table.querySelectorAll('thead th'), th => th.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach(row => {
+            Array.from(row.cells).forEach((cell, index) => {
+                if (cell.colSpan === 1) cell.dataset.label = labels[index] || '';
+            });
+        });
+    });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const configEl = document.getElementById('table-search-config');
+    if (configEl?.dataset.initialized) return;
+    if (configEl) configEl.dataset.initialized = 'true';
     if (!configEl) return;
 
     const search = document.getElementById(configEl.dataset.searchId);

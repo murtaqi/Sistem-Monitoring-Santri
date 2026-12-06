@@ -10,6 +10,16 @@
             $data['guru'] = $this->model('Users_model')->getAllGuru();
             $data['ortu'] = $this->model('Users_model')->getAllOrtu();
             $data['santri'] = $this->model('Santri_model')->getAll();
+            $dashboard = $this->model('Dashboard_model');
+            $data['totalSantri'] = $dashboard->totalSantri();
+            $data['totalPelanggaran'] = $dashboard->totalPelanggaran();
+            $data['pelanggaranBelumSelesai'] = $dashboard->pelanggaranBelumSelesai();
+            $data['absensiPerStatus'] = $dashboard->absensiPerStatus();
+            $data['pelanggaranPerStatus'] = $dashboard->pelanggaranPerStatus();
+            $data['totalHafalan'] = $dashboard->totalHafalan();
+            $data['hafalanPerStatus'] = $dashboard->hafalanPerStatus();
+            $data['absensiPerBulan'] = $dashboard->absensiPerBulan();
+            $data['absensiTerbaru'] = $dashboard->absensiTerbaru(10);
 
             $this->view('templates/header_admin', $data);
             $this->view('admin/index', $data);
@@ -54,21 +64,8 @@
         }
 
         public function laporan() {
-            $data['judul'] = 'Dashboard Sistem Informasi';
-            $dashboard = $this->model('Dashboard_model');
-            $data['totalSantri'] = $dashboard->totalSantri();
-            $data['totalPelanggaran'] = $dashboard->totalPelanggaran();
-            $data['pelanggaranBelumSelesai'] = $dashboard->pelanggaranBelumSelesai();
-            $data['absensiPerStatus'] = $dashboard->absensiPerStatus();
-            $data['pelanggaranPerStatus'] = $dashboard->pelanggaranPerStatus();
-            $data['totalHafalan'] = $dashboard->totalHafalan();
-            $data['hafalanPerStatus'] = $dashboard->hafalanPerStatus();
-            $data['absensiPerBulan'] = $dashboard->absensiPerBulan();
-            $data['absensiTerbaru'] = $dashboard->absensiTerbaru(10);
-
-            $this->view('templates/header_admin', $data);
-            $this->view('admin/laporan', $data);
-            $this->view('templates/footer');
+            header('Location: ' . BASEURL . '/Admin');
+            exit;
         }
 
         public function laporanAbsensi() {
@@ -135,29 +132,6 @@
             foreach ($records as $row) {
                 $totalHafalan += (int) ($row['total_hafalan'] ?? 0);
                 $totalPelanggaranBelumSelesai += (int) ($row['pelanggaran_belum_selesai'] ?? 0);
-            }
-
-            if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-                header('Content-Type: text/csv; charset=utf-8');
-                header('Content-Disposition: attachment; filename=laporan_kondisi_santri.csv');
-                $out = fopen('php://output', 'w');
-                fputcsv($out, ['NIS', 'Nama Santri', 'Kelas', 'Target Juz', 'Total Hafalan', 'Rata-rata Nilai', 'Total Pelanggaran', 'Pelanggaran Belum Selesai', 'Status']);
-                foreach ($records as $row) {
-                    $belumSelesai = (int) ($row['pelanggaran_belum_selesai'] ?? 0);
-                    fputcsv($out, [
-                        $row['nis'] ?? '',
-                        $row['nama_santri'] ?? '',
-                        $row['kelas'] ?? '',
-                        $row['target_juz'] ?? 0,
-                        $row['total_hafalan'] ?? 0,
-                        $row['rata_nilai'] ?? 0,
-                        $row['total_pelanggaran'] ?? 0,
-                        $belumSelesai,
-                        $belumSelesai > 0 ? 'Perlu Perhatian' : 'Baik',
-                    ]);
-                }
-                fclose($out);
-                exit;
             }
 
             $data['judul'] = 'Laporan Kondisi Santri';

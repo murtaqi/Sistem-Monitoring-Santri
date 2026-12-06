@@ -1,40 +1,30 @@
 <?php
-$records = $data['guru'] ?? [];
-$currentUser = $_SESSION['user'] ?? [];
-$userName = htmlspecialchars($currentUser['nama_lengkap'] ?? 'Pengguna');
+$escape = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$absensi = $data['absensi'] ?? [];
+$hafalan = $data['hafalan'] ?? [];
+$pelanggaran = $data['pelanggaran'] ?? [];
+$belumSelesai = array_filter($pelanggaran, static fn($row) => ($row['status_sanksi'] ?? '') !== 'Selesai');
 ?>
-<p class="breadcrumb">Dashboard</p>
-<h1>Selamat Datang, <?= $userName ?></h1>
-<p class="subtitle">Panel guru — kelola absensi, hafalan, dan pelanggaran santri.</p>
-
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:20px; margin-bottom:32px;">
-    <div class="summary" style="max-width:none;">
-        <span class="summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        </span>
-        <div><span class="summary-label">Menu</span><strong>Absensi</strong></div>
-    </div>
-    <div class="summary" style="max-width:none;">
-        <span class="summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        </span>
-        <div><span class="summary-label">Menu</span><strong>Hafalan</strong></div>
-    </div>
-    <div class="summary" style="max-width:none;">
-        <span class="summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </span>
-        <div><span class="summary-label">Menu</span><strong>Pelanggaran</strong></div>
-    </div>
+<h1>Ringkasan monitoring</h1>
+<p class="subtitle">Catatan <?= $escape($_SESSION['user'] ?? '') ?> &middot; Seluruh periode</p>
+<section class="kpi-grid" aria-label="Ringkasan kegiatan">
+    <?php foreach ([['Kehadiran', count($absensi)], ['Setoran hafalan', count($hafalan)], ['Pelanggaran', count($pelanggaran)], ['Belum selesai', count($belumSelesai)]] as [$label, $count]): ?>
+        <div class="kpi"><span class="kpi-label"><?= $label ?></span><strong class="kpi-value"><?= $count ?></strong><span class="kpi-note">Seluruh catatan Anda</span></div>
+    <?php endforeach; ?>
+</section>
+<h2 class="section-title">Catat kegiatan</h2>
+<div class="activity-grid">
+    <?php foreach (['absensi' => 'Catat absensi', 'hafalan' => 'Catat hafalan', 'pelanggaran' => 'Catat pelanggaran'] as $route => $label): ?>
+        <a class="activity-link" href="<?= BASEURL ?>/Guru/<?= $route ?>"><span><?= $label ?></span><span aria-hidden="true">&rarr;</span></a>
+    <?php endforeach; ?>
 </div>
-
-<section class="card" aria-labelledby="quickaction-title">
-    <div class="card-heading">
-        <h2 id="quickaction-title">Pintasan Cepat</h2>
-    </div>
-    <div style="padding:24px; display:flex; flex-wrap:wrap; gap:12px;">
-        <a href="<?= BASEURL ?>/Guru/absensi" class="btn btn-outline-success btn-sm" style="padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:600;">Catat Absensi</a>
-        <a href="<?= BASEURL ?>/Guru/hafalan" class="btn btn-outline-success btn-sm" style="padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:600;">Input Hafalan</a>
-        <a href="<?= BASEURL ?>/Guru/pelanggaran" class="btn btn-outline-success btn-sm" style="padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:600;">Catat Pelanggaran</a>
-    </div>
+<section class="card">
+    <div class="card-heading"><h2>Perlu tindak lanjut</h2><span class="badge"><?= count($belumSelesai) ?> belum selesai</span></div>
+    <?php if (!$belumSelesai): ?>
+        <p class="empty">Tidak ada pelanggaran yang perlu ditindaklanjuti.</p>
+    <?php else: ?>
+        <?php foreach (array_slice($belumSelesai, 0, 5) as $row): ?>
+            <a class="record-link" href="<?= BASEURL ?>/Guru/pelanggaran"><span><strong><?= $escape($row['nama_santri'] ?? '') ?></strong><small><?= $escape($row['jenis_pelanggaran'] ?? '') ?></small></span><span aria-hidden="true">&rarr;</span></a>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </section>

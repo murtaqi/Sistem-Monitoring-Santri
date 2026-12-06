@@ -7,10 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const warnaPelanggaran = { 'Belum Selesai': '#d1453b', 'Selesai': '#16745c' };
     const warnaHafalan = { 'Lancar': '#16745c', 'Kurang Lancar': '#e0a800', 'Belum Lancar': '#d1453b' };
     const garis = '#e5ebe7';
-    const teks = '#728079';
+    const teks = '#60756d';
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = teks;
+    Chart.defaults.animation = false;
 
     const legendaBawah = {
         position: 'bottom',
@@ -33,15 +34,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 }]
             },
             options: {
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: legendaBawah,
-                    tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' catatan' } }
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.x + ' catatan' } }
                 },
                 scales: {
-                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: garis } },
-                    x: { grid: { display: false } }
+                    x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: garis } },
+                    y: { grid: { display: false } }
                 }
             }
         });
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (elPelanggaran) {
         const labels = payload.pelanggaranLabels || [];
         new Chart(elPelanggaran, {
-            type: 'pie',
+            type: 'doughnut',
             data: {
                 labels,
                 datasets: [{
@@ -89,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }]
             },
             options: {
+                cutout: '68%',
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {

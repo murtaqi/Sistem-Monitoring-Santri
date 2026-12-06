@@ -1,16 +1,15 @@
+<?php require __DIR__ . '/laporan.php'; ?>
 <?php
 $totalAdmin = count($data['admin'] ?? []);
 $totalGuru  = count($data['guru'] ?? []);
 $totalOrtu  = count($data['ortu'] ?? []);
 $totalSantri = count($data['santri'] ?? []);
-$currentUser = $_SESSION['user'] ?? [];
-$userName = htmlspecialchars($currentUser['nama_lengkap'] ?? 'Pengguna');
 ?>
 <p class="breadcrumb">Dashboard</p>
-<h1>Selamat Datang, <?= $userName ?></h1>
-<p class="subtitle">Ringkasan data sistem monitoring santri.</p>
+<h2 class="section-title">Administrasi akun</h2>
 
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:20px; margin-bottom:32px;">
+
+<div class="account-grid">
     <div class="summary" style="max-width:none;">
         <span class="summary-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

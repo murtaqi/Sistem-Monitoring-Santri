@@ -119,9 +119,9 @@ $escape = static function ($value) {
 <div class="modal fade" id="modalPelanggaran" tabindex="-1" aria-labelledby="modalPelanggaranLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header" style="background:var(--green); color:#fff;">
+            <div class="modal-header">
                 <h5 class="modal-title" id="modalPelanggaranLabel">Catat Pelanggaran</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form action="<?= BASEURL ?>/Guru/tambahPelanggaran" method="post" id="formPelanggaran">
                 <div class="modal-body">

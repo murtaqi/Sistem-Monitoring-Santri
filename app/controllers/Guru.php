@@ -7,7 +7,10 @@
 
         public function index() {
             $data['judul'] = 'Dashboard Guru';
-            $data['guru'] = $this->model('Users_model')->getAllGuru();
+            $idGuru = $this->getLoggedInGuruId();
+            $data['absensi'] = $this->model('Absensi_model')->getAll($idGuru);
+            $data['hafalan'] = $this->model('Hafalan_model')->getAll($idGuru);
+            $data['pelanggaran'] = $this->model('Pelanggaran_model')->getAll($idGuru);
 
             $this->view('templates/header_guru', $data);
             $this->view('guru/index', $data);
