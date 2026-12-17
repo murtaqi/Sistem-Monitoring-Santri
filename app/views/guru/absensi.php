@@ -1,184 +1,192 @@
 <?php
-$records = $data['absensi'] ?? [];
 $santriList = $data['santri'] ?? [];
+$todayRecords = $data['today_records'] ?? [];
+$todayIso = $data['today_iso'] ?? date('Y-m-d');
+$todayFormatted = $data['today_formatted'] ?? date('d F Y');
+$guruNama = $data['guru_nama'] ?? 'Guru';
+$savedMeta = $data['saved_meta'] ?? [];
+$requestedKelas = $data['selected_kelas'] ?? '';
+
 $kelasList = array_values(array_unique(array_filter(array_map(static fn($s) => trim((string)($s['kelas'] ?? '')), $santriList))));
-sort($kelasList);
+natcasesort($kelasList);
+$kelasList = array_values($kelasList);
+
+$defaultKelas = '';
+if ($requestedKelas !== '' && in_array($requestedKelas, $kelasList, true)) {
+    $defaultKelas = $requestedKelas;
+} elseif (in_array('3B', $kelasList, true)) {
+    $defaultKelas = '3B';
+} elseif (!empty($kelasList)) {
+    $defaultKelas = $kelasList[0];
+}
+
 $escape = static function ($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
+
+$statusOptions = [
+    'Hadir' => 'hadir',
+    'Izin' => 'izin',
+    'Sakit' => 'sakit',
+    'Alpha' => 'alpha',
+];
+
+$metaJson = json_encode($savedMeta, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 ?>
-<p class="breadcrumb">Kegiatan <span aria-hidden="true">/</span> Absensi Santri</p>
-<h1>Absensi Santri</h1>
-<p class="subtitle">Catatan kehadiran santri harian.</p>
-<?php Flasher::flash(); ?>
-<div class="summary">
-    <span class="summary-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-    </span>
-    <div><span class="summary-label">Total Data Absensi</span><strong><?= count($records) ?></strong></div>
+<p class="breadcrumb">Panel Guru <span aria-hidden="true">/</span> Absensi</p>
+<div class="att-page-header">
+    <div>
+        <h1>Absensi Santri</h1>
+        <div class="att-context-bar" aria-label="Konteks absensi">
+            <span class="att-context-pill">
+                <span>Tanggal Absensi: <strong><?= $escape($todayFormatted) ?></strong></span>
+            </span>
+        </div>
+    </div>
 </div>
-<section class="card" aria-labelledby="absensi-title">
+
+<?php Flasher::flash(); ?>
+
+<div id="absensi-alert" class="att-banner" role="status" aria-live="polite" hidden>
+    <span class="att-banner-icon" id="absensi-alert-icon" aria-hidden="true">✓</span>
+    <span class="att-banner-text" id="absensi-alert-text"></span>
+</div>
+
+<section class="card att-card" aria-labelledby="absensi-title">
     <div class="card-heading">
-        <h2 id="absensi-title">Daftar Absensi</h2>
-        <span class="badge"><?= count($records) ?> data</span>
-        <button type="button" class="btn btn-success btn-sm" id="btnTambah" data-bs-toggle="modal" data-bs-target="#modalAbsensi" style="margin-left:auto;">
-            + Tambah Absensi
-        </button>
+        <div class="att-heading-left">
+            <h2 id="absensi-title">Daftar Absensi <span id="absensi-heading-kelas"><?= $defaultKelas !== '' ? 'Kelas ' . $escape($defaultKelas) : '' ?></span></h2>
+            <span class="badge" id="absensi-count-badge">0 santri</span>
+        </div>
+        <div class="att-heading-right">
+            <span class="att-unsaved-badge" id="absensi-unsaved-badge" hidden>
+                <span aria-hidden="true">●</span> Perubahan belum disimpan
+            </span>
+        </div>
     </div>
-    <div class="toolbar">
+
+    <div class="toolbar att-toolbar">
         <div class="field search-field">
-            <label for="tbl-search">Cari absensi</label>
-            <input type="search" id="tbl-search" placeholder="Cari nama santri, NIS, tanggal, atau status..." autocomplete="off">
+            <label for="absensi-search">Cari absensi</label>
+            <input type="search" id="absensi-search" placeholder="Cari nama santri atau NIS..." autocomplete="off">
         </div>
-        <div class="field">
-            <label for="tbl-kelas">Filter Kelas</label>
-            <select id="tbl-kelas">
-                <option value="">Semua Kelas</option>
-                <?php foreach ($kelasList as $kelas): ?>
-                    <option value="<?= $escape($kelas) ?>"><?= $escape($kelas) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="field">
-            <label for="tbl-limit">Baris per halaman</label>
-            <select id="tbl-limit">
-                <option value="10">10 baris</option>
-                <option value="25">25 baris</option>
-                <option value="50">50 baris</option>
+        <div class="field att-kelas-field">
+            <label for="absensi-kelas">Filter Kelas</label>
+            <select id="absensi-kelas">
+                <?php if (empty($kelasList)): ?>
+                    <option value="">Belum ada kelas</option>
+                <?php else: ?>
+                    <?php foreach ($kelasList as $kelas): ?>
+                        <option value="<?= $escape($kelas) ?>"<?= $kelas === $defaultKelas ? ' selected' : '' ?>>Kelas <?= $escape($kelas) ?></option>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </select>
         </div>
     </div>
-    <div class="table-wrap">
-        <table id="tbl-data">
-            <caption>Daftar data absensi santri</caption>
-            <thead>
-                <tr>
-                    <th scope="col" class="number">No</th>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col">Nama Santri</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Keterangan</th>
-                    <th scope="col">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($records as $index => $record): ?>
-                    <tr data-row data-kelas="<?= $escape($record['kelas'] ?? '') ?>" <?= $index >= 10 ? 'hidden' : '' ?>>
-                        <td class="number"><?= $index + 1 ?></td>
-                        <td><?= $escape($record['tanggal'] ?? '-') ?></td>
-                        <td class="admin-name">
-                            <?= $escape($record['nama_santri'] ?? '-') ?>
-                            <small style="display:block;color:#6c757d;font-weight:400;">NIS: <?= $escape($record['nis'] ?? '-') ?> &middot; Kelas <?= $escape($record['kelas'] ?? '-') ?></small>
-                        </td>
-                        <td>
-                            <?php
-                            $statusLabel = $record['status_kehadiran'] ?? '-';
-                            $status = strtolower($statusLabel);
-                            $badgeColor = match($status) {
-                                'hadir' => 'background:#d1fae5;color:#065f46;',
-                                'izin' => 'background:#dbeafe;color:#1e40af;',
-                                'sakit' => 'background:#fef3c7;color:#92400e;',
-                                'alpha' => 'background:#fee2e2;color:#991b1b;',
-                                default => 'background:#f3f4f6;color:#374151;',
-                            };
-                            ?>
-                            <span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;<?= $badgeColor ?>"><?= $escape($statusLabel) ?></span>
-                        </td>
-                        <td><?= $escape($record['catatan'] ?? '-') ?></td>
-                        <td class="actions">
-                            <button type="button" class="btn btn-sm btn-outline-primary btn-edit"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalAbsensi"
-                                    data-id="<?= $escape($record['id_absensi'] ?? '') ?>"
-                                    data-tanggal="<?= $escape($record['tanggal'] ?? '') ?>"
-                                    data-id-santri="<?= $escape($record['id_santri'] ?? '') ?>"
-                                    data-nis="<?= $escape($record['nis'] ?? '') ?>"
-                                    data-status="<?= $escape($record['status_kehadiran'] ?? '') ?>"
-                                    data-catatan="<?= $escape($record['catatan'] ?? '') ?>">
-                                Edit
-                            </button>
-                            <a href="<?= BASEURL ?>/Guru/deleteAbsensi/<?= $escape($record['id_absensi'] ?? '') ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus data absensi ini?')">Hapus</a>
+
+    <form id="form-absensi-harian" method="post" action="<?= BASEURL ?>/Guru/simpanAbsensi" novalidate>
+        <input type="hidden" name="kelas" id="input-kelas-aktif" value="<?= $escape($defaultKelas) ?>">
+        <div class="table-wrap">
+            <table id="absensi-table">
+                <caption>Daftar absensi harian santri</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="number">No</th>
+                        <th scope="col" class="att-col-nis">NIS</th>
+                        <th scope="col">Nama Santri</th>
+                        <th scope="col" class="att-col-status">Hadir</th>
+                        <th scope="col" class="att-col-status">Izin</th>
+                        <th scope="col" class="att-col-status">Sakit</th>
+                        <th scope="col" class="att-col-status">Alpha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($santriList as $index => $santri): ?>
+                        <?php
+                        $sid = (int) ($santri['id_santri'] ?? 0);
+                        $kelas = trim((string) ($santri['kelas'] ?? ''));
+                        $savedRecord = $todayRecords[$sid] ?? null;
+                        $savedStatus = $savedRecord['status_kehadiran'] ?? '';
+                        $savedGuru = $savedRecord['nama_guru'] ?? '';
+                        ?>
+                        <tr data-absensi-row
+                            data-santri-id="<?= $sid ?>"
+                            data-nis="<?= $escape($santri['nis'] ?? '') ?>"
+                            data-nama="<?= $escape($santri['nama_santri'] ?? '') ?>"
+                            data-kelas="<?= $escape($kelas) ?>"
+                            data-saved-status="<?= $escape($savedStatus) ?>"
+                            data-saved-guru="<?= $escape($savedGuru) ?>"
+                            <?= $kelas !== $defaultKelas ? 'hidden' : '' ?>>
+                            <td class="number" data-label="No"><?= $index + 1 ?></td>
+                            <td class="att-nis" data-label="NIS"><?= $escape($santri['nis'] ?? '-') ?></td>
+                            <td class="admin-name att-name-cell" data-label="Nama Santri">
+                                <span class="att-student-name"><?= $escape($santri['nama_santri'] ?? '-') ?></span>
+                                <span class="att-row-validation" hidden>Belum dipilih</span>
+                            </td>
+                            <?php foreach ($statusOptions as $statusLabel => $statusKey): ?>
+                                <?php $inputId = 'att-' . $sid . '-' . $statusKey; ?>
+                                <td class="att-status-cell" data-label="<?= $escape($statusLabel) ?>">
+                                    <label class="att-radio" for="<?= $escape($inputId) ?>">
+                                        <input type="radio"
+                                               id="<?= $escape($inputId) ?>"
+                                               name="statuses[<?= $sid ?>]"
+                                               value="<?= $escape($statusLabel) ?>"
+                                               aria-label="<?= $escape($statusLabel) ?> untuk <?= $escape($santri['nama_santri'] ?? 'santri') ?>"
+                                               <?= $savedStatus === $statusLabel ? 'checked' : '' ?>>
+                                        <span class="att-radio-circle" aria-hidden="true"></span>
+                                    </label>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr id="absensi-empty-row" hidden>
+                        <td colspan="7" class="empty">
+                            <strong id="absensi-empty-title">Belum ada data santri</strong>
+                            <span id="absensi-empty-text">Data santri pada kelas yang dipilih akan ditampilkan di sini.</span>
+                            <div class="att-empty-action">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="btn-reset-search" hidden>Tampilkan semua santri di kelas</button>
+                            </div>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-                <tr id="row-empty" <?= count($records) ? 'hidden' : '' ?>>
-                    <td colspan="6" class="empty"><strong id="empty-title">Belum ada data absensi</strong><span id="empty-text">Data absensi akan ditampilkan di sini setelah tersedia.</span></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="table-bottom">
-        <p class="table-info" id="tbl-summary" role="status" aria-live="polite">Menampilkan <?= count($records) ? 1 : 0 ?>–<?= min(10, count($records)) ?> dari <?= count($records) ?> data</p>
-        <nav class="pagination" aria-label="Halaman tabel" id="tbl-pagination" hidden>
-            <button type="button" id="tbl-prev" disabled>Sebelumnya</button>
-            <span class="page-info" id="tbl-page"></span>
-            <button type="button" id="tbl-next">Berikutnya</button>
-        </nav>
-    </div>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-bottom att-footer">
+            <div class="att-footer-info">
+                <p class="table-info att-progress-text" id="absensi-progress" role="status" aria-live="polite">0 dari 0 status terisi</p>
+            </div>
+            <div class="att-footer-actions">
+                <button type="button" class="btn btn-success" id="btn-simpan-absensi" disabled>Simpan Absensi</button>
+                <button type="button" class="btn btn-ubah-absensi" id="btn-ubah-absensi" hidden>Ubah Absensi</button>
+                <button type="button" class="btn btn-secondary" id="btn-batal-edit" hidden>Batal</button>
+                <button type="button" class="btn btn-success" id="btn-simpan-perubahan" hidden>Simpan Perubahan</button>
+            </div>
+        </div>
+    </form>
 </section>
 
-<!-- Modal Tambah/Edit Absensi -->
-<div class="modal fade" id="modalAbsensi" tabindex="-1" aria-labelledby="modalAbsensiLabel" aria-hidden="true">
-    <div class="modal-dialog">
+<div class="modal fade" id="modalKonfirmasiKelas" tabindex="-1" aria-labelledby="modalKonfirmasiKelasLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalAbsensiLabel">Tambah Absensi</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <h5 class="modal-title" id="modalKonfirmasiKelasLabel">Perubahan Belum Disimpan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup" id="btn-konfirmasi-close"></button>
             </div>
-            <form action="<?= BASEURL ?>/Guru/tambahAbsensi" method="post" id="formAbsensi">
-                <div class="modal-body">
-                    <input type="hidden" id="id_absensi" name="id_absensi">
-                    <div class="mb-3">
-                        <label for="tanggal" class="form-label">Tanggal</label>
-                        <input type="date" class="form-control" id="tanggal" name="tanggal" required value="<?= date('Y-m-d') ?>">
-                    </div>
-                    <div class="mb-3">
-                        <label for="nis_santri" class="form-label">NIS Santri</label>
-                        <input type="hidden" id="id_santri" name="id_santri">
-                        <input type="text" class="form-control" id="nis_santri" name="nis" list="list-nis-santri" autocomplete="off" required placeholder="Ketik angka NIS santri...">
-                        <datalist id="list-nis-santri">
-                            <?php foreach ($santriList as $santri): ?>
-                                <option value="<?= $escape($santri['nis'] ?? '') ?>"
-                                        data-id="<?= $escape($santri['id_santri'] ?? '') ?>"
-                                        data-nama="<?= $escape($santri['nama_santri'] ?? '') ?>"
-                                        data-kelas="<?= $escape($santri['kelas'] ?? '-') ?>">
-                                    <?= $escape($santri['nama_santri'] ?? '') ?> (Kelas <?= $escape($santri['kelas'] ?? '-') ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </datalist>
-                        <small id="santri-info" class="form-text text-muted">Ketik angka NIS untuk melihat daftar santri.</small>
-                    </div>
-                    <div class="mb-3">
-                        <label for="status_kehadiran" class="form-label">Status Kehadiran</label>
-                        <select class="form-select" id="status_kehadiran" name="status_kehadiran" required>
-                            <option value="">-- Pilih Status --</option>
-                            <option value="Hadir">Hadir</option>
-                            <option value="Izin">Izin</option>
-                            <option value="Sakit">Sakit</option>
-                            <option value="Alpha">Alpha</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="catatan" class="form-label">Catatan</label>
-                        <textarea class="form-control" id="catatan" name="catatan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success btn-sm" id="btnSubmit">Tambah Data</button>
-                </div>
-            </form>
+            <div class="modal-body">
+                <p class="mb-0" id="konfirmasi-kelas-text">Anda memiliki perubahan absensi yang belum disimpan. Yakin ingin pindah kelas dan membuang perubahan tersebut?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btn-konfirmasi-batal">Tetap di Kelas Ini</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-konfirmasi-lanjut">Pindah &amp; Buang Perubahan</button>
+            </div>
         </div>
     </div>
 </div>
 
-<div id="guru-kegiatan-config"
-     data-form-id="formAbsensi"
-     data-title-id="modalAbsensiLabel"
-     data-id-field="id_absensi"
-     data-tambah-url="/Guru/tambahAbsensi"
-     data-update-url="/Guru/updateAbsensi"
-     data-tambah-title="Tambah Absensi"
-     data-edit-title="Edit Absensi"
-     data-field-map='{"status_kehadiran":"status","catatan":"catatan"}'></div>
-<script src="<?= BASEURL ?>/js/guru-kegiatan.js"></script>
+<div id="guru-absensi-config"
+     data-save-url="<?= BASEURL ?>/Guru/simpanAbsensi"
+     data-today-formatted="<?= $escape($todayFormatted) ?>"
+     data-guru-nama="<?= $escape($guruNama) ?>"
+     data-saved-meta="<?= $escape($metaJson ?: '{}') ?>"></div>
+<script src="<?= BASEURL ?>/js/guru-absensi.js?v=<?= @filemtime(__DIR__ . '/../../../public/js/guru-absensi.js') ?: '1' ?>"></script>

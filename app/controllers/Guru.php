@@ -76,15 +76,149 @@
             return ['id_guru' => $idGuru, 'id_santri' => $idSantri, 'tanggal' => $tanggal];
         }
 
+        private function formatTanggalIndonesia($dateIso) {
+            $bulan = [
+                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+            ];
+            $parts = explode('-', $dateIso);
+            if (count($parts) !== 3) {
+                return $dateIso;
+            }
+            return (int) $parts[2] . ' ' . ($bulan[(int) $parts[1]] ?? $parts[1]) . ' ' . $parts[0];
+        }
+
         public function absensi() {
-            $idGuru = $this->getLoggedInGuruId();
+            date_default_timezone_set('Asia/Jakarta');
+            $today = date('Y-m-d');
+            $santriList = $this->model('Santri_model')->getAll();
+            $todayRows = $this->model('Absensi_model')->getByTanggal($today);
+            $todayMap = [];
+            foreach ($todayRows as $row) {
+                $sid = (int) ($row['id_santri'] ?? 0);
+                if ($sid > 0 && !isset($todayMap[$sid])) {
+                    $todayMap[$sid] = $row;
+                }
+            }
+
             $data['judul'] = 'Absensi Santri';
-            $data['absensi'] = $this->model('Absensi_model')->getAll($idGuru);
-            $data['santri'] = $this->model('Santri_model')->getAll();
+            $data['santri'] = $santriList;
+            $data['today_records'] = $todayMap;
+            $data['today_iso'] = $today;
+            $data['today_formatted'] = $this->formatTanggalIndonesia($today);
+            $data['guru_nama'] = $_SESSION['user'] ?? 'Guru';
+            $data['saved_meta'] = $_SESSION['absensi_saved_meta'][$today] ?? [];
+            $data['selected_kelas'] = trim((string) ($_GET['kelas'] ?? ''));
 
             $this->view('templates/header_guru', $data);
             $this->view('guru/absensi', $data);
             $this->view('templates/footer');
+        }
+
+        public function simpanAbsensi() {
+            date_default_timezone_set('Asia/Jakarta');
+            $isJson = strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false
+                || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
+
+            $respond = static function ($statusCode, $payload) use ($isJson) {
+                if ($isJson) {
+                    http_response_code($statusCode);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode($payload);
+                    exit;
+                }
+                Flasher::setFlash($payload['message'] ?? 'Terjadi kesalahan', !empty($payload['ok']) ? 'success' : 'danger');
+                $kelasParam = !empty($payload['kelas']) ? '?kelas=' . urlencode((string) $payload['kelas']) : '';
+                header('Location: ' . BASEURL . '/Guru/absensi' . $kelasParam);
+                exit;
+            };
+
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                $respond(405, ['ok' => false, 'message' => 'Metode tidak diizinkan']);
+            }
+
+            $idGuru = $this->getLoggedInGuruId();
+            if ($idGuru <= 0) {
+                $respond(403, ['ok' => false, 'message' => 'Akun guru tidak ditemukan']);
+            }
+
+            $raw = $isJson ? json_decode((string) file_get_contents('php://input'), true) : $_POST;
+            if (!is_array($raw)) {
+                $respond(400, ['ok' => false, 'message' => 'Data absensi tidak valid']);
+            }
+
+            $kelas = trim((string) ($raw['kelas'] ?? ''));
+            $statuses = $raw['statuses'] ?? [];
+            if ($kelas === '' || !is_array($statuses)) {
+                $respond(422, ['ok' => false, 'message' => 'Kelas dan status kehadiran wajib diisi', 'kelas' => $kelas]);
+            }
+
+            $allSantri = $this->model('Santri_model')->getAll();
+            $classSantri = array_values(array_filter($allSantri, static fn($s) => trim((string) ($s['kelas'] ?? '')) === $kelas));
+            if (empty($classSantri)) {
+                $respond(422, ['ok' => false, 'message' => 'Tidak ada santri pada kelas ' . $kelas, 'kelas' => $kelas]);
+            }
+
+            $items = [];
+            $missing = [];
+            foreach ($classSantri as $s) {
+                $sid = (int) ($s['id_santri'] ?? 0);
+                $status = trim((string) ($statuses[(string) $sid] ?? ($statuses[$sid] ?? '')));
+                if (!in_array($status, ['Hadir', 'Izin', 'Sakit', 'Alpha'], true)) {
+                    $missing[] = $sid;
+                } else {
+                    $items[] = ['id_santri' => $sid, 'status_kehadiran' => $status];
+                }
+            }
+
+            if (!empty($missing)) {
+                $respond(422, [
+                    'ok' => false,
+                    'message' => 'Lengkapi status kehadiran untuk semua santri (' . count($missing) . ' santri belum diisi).',
+                    'missingIds' => $missing,
+                    'kelas' => $kelas
+                ]);
+            }
+
+            $today = date('Y-m-d');
+            $absensiModel = $this->model('Absensi_model');
+            $existingRows = $absensiModel->getByTanggal($today);
+            $existingIds = [];
+            foreach ($existingRows as $row) {
+                $existingIds[(int) ($row['id_santri'] ?? 0)] = true;
+            }
+            $isUpdate = false;
+            foreach ($items as $item) {
+                if (isset($existingIds[$item['id_santri']])) {
+                    $isUpdate = true;
+                    break;
+                }
+            }
+
+            $absensiModel->saveBatch($idGuru, $today, $items);
+            $savedAt = date('H:i') . ' WIB';
+            $guruNama = $_SESSION['user'] ?? 'Guru';
+            $_SESSION['absensi_saved_meta'][$today][$kelas] = [
+                'saved_at' => $savedAt,
+                'guru' => $guruNama
+            ];
+
+            $this->catatLog(
+                $isUpdate ? 'UPDATE' : 'CREATE',
+                'Absensi',
+                ($isUpdate ? 'Memperbarui' : 'Menyimpan') . ' absensi Kelas ' . $kelas . ' (' . count($items) . ' santri)'
+            );
+
+            $respond(200, [
+                'ok' => true,
+                'message' => 'Absensi Kelas ' . $kelas . ' berhasil disimpan. Semua status kehadiran sudah terisi.',
+                'savedAt' => $savedAt,
+                'guru' => $guruNama,
+                'kelas' => $kelas,
+                'tanggal' => $this->formatTanggalIndonesia($today),
+                'count' => count($items)
+            ]);
         }
 
         public function tambahAbsensi() {

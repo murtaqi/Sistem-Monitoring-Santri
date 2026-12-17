@@ -27,6 +27,47 @@
             return $this->db->resultSet();
         }
 
+        public function getByTanggal($tanggal){
+            $this->db->query('SELECT absensi.*, users.nama_lengkap AS nama_guru FROM ' . $this->table . ' LEFT JOIN users ON users.id_user = absensi.id_guru WHERE absensi.tanggal = :tanggal ORDER BY absensi.id_absensi DESC');
+            $this->db->bind(':tanggal', $tanggal);
+            return $this->db->resultSet();
+        }
+
+        public function saveBatch($idGuru, $tanggal, $items){
+            $saved = 0;
+            foreach ($items as $item) {
+                $idSantri = (int) ($item['id_santri'] ?? 0);
+                $status = (string) ($item['status_kehadiran'] ?? '');
+                if ($idSantri <= 0 || !in_array($status, ['Hadir', 'Izin', 'Sakit', 'Alpha'], true)) {
+                    continue;
+                }
+                $this->db->query('SELECT id_absensi FROM ' . $this->table . ' WHERE id_santri = :id_santri AND tanggal = :tanggal LIMIT 1');
+                $this->db->bind(':id_santri', $idSantri);
+                $this->db->bind(':tanggal', $tanggal);
+                $existing = $this->db->single();
+
+                if ($existing && isset($existing['id_absensi'])) {
+                    $this->db->query('UPDATE ' . $this->table . ' SET id_guru = :id_guru, status_kehadiran = :status_kehadiran WHERE id_absensi = :id_absensi');
+                    $this->db->bind(':id_guru', (int) $idGuru);
+                    $this->db->bind(':status_kehadiran', $status);
+                    $this->db->bind(':id_absensi', (int) $existing['id_absensi']);
+                    $this->db->execute();
+                    $saved++;
+                } else {
+                    $this->db->query('INSERT INTO ' . $this->table . ' (id_santri, id_guru, tanggal, status_kehadiran, catatan) VALUES (:id_santri, :id_guru, :tanggal, :status_kehadiran, NULL)');
+                    $this->db->bind(':id_santri', $idSantri);
+                    $this->db->bind(':id_guru', (int) $idGuru);
+                    $this->db->bind(':tanggal', $tanggal);
+                    $this->db->bind(':status_kehadiran', $status);
+                    $this->db->execute();
+                    if ($this->db->rowCount() > 0) {
+                        $saved++;
+                    }
+                }
+            }
+            return $saved;
+        }
+
         public function getByIdAndGuru($idAbsensi, $idGuru){
             $this->db->query('SELECT * FROM ' . $this->table . ' WHERE id_absensi = :id_absensi AND id_guru = :id_guru LIMIT 1');
             $this->db->bind(':id_absensi', (int) $idAbsensi);
