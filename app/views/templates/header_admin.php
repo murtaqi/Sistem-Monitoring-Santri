@@ -44,6 +44,21 @@ $currentPage = $data['judul'] ?? '';
                     Data Santri
                 </a>
             </nav>
+            <p class="nav-label">KEGIATAN SANTRI</p>
+            <nav aria-label="Kegiatan santri">
+                <a class="nav-item" href="<?= BASEURL ?>/Admin/absensi"<?= $currentPage === 'Data Absensi' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    Absensi
+                </a>
+                <a class="nav-item" href="<?= BASEURL ?>/Admin/hafalan"<?= $currentPage === 'Data Hafalan' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    Hafalan
+                </a>
+                <a class="nav-item" href="<?= BASEURL ?>/Admin/pelanggaran"<?= $currentPage === 'Data Pelanggaran' ? ' aria-current="page"' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Pelanggaran
+                </a>
+            </nav>
             <p class="nav-label">LAPORAN</p>
             <nav aria-label="Laporan">
                 <a class="nav-item" href="<?= BASEURL ?>/Admin/laporanAbsensi"<?= $currentPage === 'Laporan Absensi Santri' ? ' aria-current="page"' : '' ?>>

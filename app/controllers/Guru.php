@@ -89,7 +89,7 @@
             return (int) $parts[2] . ' ' . ($bulan[(int) $parts[1]] ?? $parts[1]) . ' ' . $parts[0];
         }
 
-        public function absensi() {
+        public function absensi($kelas = '') {
             date_default_timezone_set('Asia/Jakarta');
             $today = date('Y-m-d');
             $santriList = $this->model('Santri_model')->getAll();
@@ -109,7 +109,7 @@
             $data['today_formatted'] = $this->formatTanggalIndonesia($today);
             $data['guru_nama'] = $_SESSION['user'] ?? 'Guru';
             $data['saved_meta'] = $_SESSION['absensi_saved_meta'][$today] ?? [];
-            $data['selected_kelas'] = trim((string) ($_GET['kelas'] ?? ''));
+            $data['selected_kelas'] = urldecode(trim((string) $kelas));
 
             $this->view('templates/header_guru', $data);
             $this->view('guru/absensi', $data);
@@ -129,7 +129,7 @@
                     exit;
                 }
                 Flasher::setFlash($payload['message'] ?? 'Terjadi kesalahan', !empty($payload['ok']) ? 'success' : 'danger');
-                $kelasParam = !empty($payload['kelas']) ? '?kelas=' . urlencode((string) $payload['kelas']) : '';
+                $kelasParam = !empty($payload['kelas']) ? '/' . urlencode((string) $payload['kelas']) : '';
                 header('Location: ' . BASEURL . '/Guru/absensi' . $kelasParam);
                 exit;
             };
@@ -399,5 +399,17 @@
                 $this->redirectGuru('pelanggaran', 'Pelanggaran Berhasil Dihapus', 'success');
             }
             $this->redirectGuru('pelanggaran', 'Pelanggaran Gagal Dihapus', 'danger');
+        }
+
+        public function selesaikanPelanggaran($id = 0) {
+            $idGuru = $this->getLoggedInGuruId();
+            $idPelanggaran = (int) $id;
+            $model = $this->model('Pelanggaran_model');
+            if ($idPelanggaran > 0 && $model->getByIdAndGuru($idPelanggaran, $idGuru)) {
+                $model->selesaikanPelanggaran($idPelanggaran, $idGuru);
+                $this->catatLog('UPDATE', 'Pelanggaran', 'Menyelesaikan pelanggaran #' . $idPelanggaran);
+                $this->redirectGuru('pelanggaran', 'Status Pelanggaran Diubah Menjadi Selesai', 'success');
+            }
+            $this->redirectGuru('pelanggaran', 'Data pelanggaran tidak ditemukan', 'danger');
         }
     }

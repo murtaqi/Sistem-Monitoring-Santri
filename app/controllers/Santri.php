@@ -15,9 +15,6 @@
         }
 
         private function getRedirectUrl(){
-            if (!empty($_SERVER['HTTP_REFERER'])) {
-                return $_SERVER['HTTP_REFERER'];
-            }
             return BASEURL . '/Admin/santri';
         }
 
@@ -75,12 +72,6 @@
 
             if(!$santriModel->ortuExists($idOrtu)){
                 Flasher::setFlash('Orang tua tidak valid', 'danger');
-                header('Location: ' . $redirect);
-                exit;
-            }
-
-            if($santriModel->ortuSudahTerhubung($idOrtu)){
-                Flasher::setFlash('Orang tua sudah terhubung dengan santri lain', 'danger');
                 header('Location: ' . $redirect);
                 exit;
             }
@@ -143,13 +134,6 @@
 
             if($idOrtu > 0 && !$santriModel->ortuExists($idOrtu)){
                 Flasher::setFlash('Orang tua tidak valid', 'danger');
-                header('Location: ' . $redirect);
-                exit;
-            }
-
-            // Keep the current relationship when editing an existing record.
-            if($idOrtu > 0 && $idOrtu !== (int) ($existing['id_ortu'] ?? 0) && $santriModel->ortuSudahTerhubung($idOrtu)){
-                Flasher::setFlash('Orang tua sudah terhubung dengan santri lain', 'danger');
                 header('Location: ' . $redirect);
                 exit;
             }

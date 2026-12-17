@@ -61,7 +61,6 @@ $escape = static function ($value) {
                     <th scope="col">Ayat</th>
                     <th scope="col">Status Setoran</th>
                     <th scope="col">Nilai</th>
-                    <th scope="col">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -90,27 +89,10 @@ $escape = static function ($value) {
                             <span style="padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;<?= $badgeColor ?>"><?= $escape($statusLabel) ?></span>
                         </td>
                         <td><?= $escape($record['nilai_kelancaran'] ?? '-') ?></td>
-                        <td class="actions">
-                            <button type="button" class="btn btn-sm btn-outline-primary btn-edit"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalHafalan"
-                                    data-id="<?= $escape($record['id_hafalan'] ?? '') ?>"
-                                    data-tanggal="<?= $escape($record['tanggal'] ?? '') ?>"
-                                    data-id-santri="<?= $escape($record['id_santri'] ?? '') ?>"
-                                    data-nis="<?= $escape($record['nis'] ?? '') ?>"
-                                    data-surah="<?= $escape($record['surah'] ?? '') ?>"
-                                    data-juz="<?= $escape($record['juz'] ?? '') ?>"
-                                    data-ayat="<?= $escape($record['ayat'] ?? '') ?>"
-                                    data-status="<?= $escape($record['status_setoran'] ?? '') ?>"
-                                    data-nilai="<?= $escape($record['nilai_kelancaran'] ?? '') ?>">
-                                Edit
-                            </button>
-                            <a href="<?= BASEURL ?>/Guru/deleteHafalan/<?= $escape($record['id_hafalan'] ?? '') ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus data hafalan ini?')">Hapus</a>
-                        </td>
                     </tr>
                 <?php endforeach; ?>
                 <tr id="row-empty" <?= count($records) ? 'hidden' : '' ?>>
-                    <td colspan="9" class="empty"><strong id="empty-title">Belum ada data hafalan</strong><span id="empty-text">Data hafalan akan ditampilkan di sini setelah tersedia.</span></td>
+                    <td colspan="8" class="empty"><strong id="empty-title">Belum ada data hafalan</strong><span id="empty-text">Data hafalan akan ditampilkan di sini setelah tersedia.</span></td>
                 </tr>
             </tbody>
         </table>
@@ -140,21 +122,23 @@ $escape = static function ($value) {
                         <label for="tanggal" class="form-label">Tanggal</label>
                         <input type="date" class="form-control" id="tanggal" name="tanggal" required value="<?= date('Y-m-d') ?>">
                     </div>
-                    <div class="mb-3">
-                        <label for="nis_santri" class="form-label">NIS Santri</label>
+                    <div class="mb-3 position-relative">
+                        <label for="nama_santri_input" class="form-label">Nama Santri</label>
                         <input type="hidden" id="id_santri" name="id_santri">
-                        <input type="text" class="form-control" id="nis_santri" name="nis" list="list-nis-santri" autocomplete="off" required placeholder="Ketik angka NIS santri...">
-                        <datalist id="list-nis-santri">
-                            <?php foreach ($santriList as $santri): ?>
-                                <option value="<?= $escape($santri['nis'] ?? '') ?>"
-                                        data-id="<?= $escape($santri['id_santri'] ?? '') ?>"
-                                        data-nama="<?= $escape($santri['nama_santri'] ?? '') ?>"
-                                        data-kelas="<?= $escape($santri['kelas'] ?? '-') ?>">
-                                    <?= $escape($santri['nama_santri'] ?? '') ?> (Kelas <?= $escape($santri['kelas'] ?? '-') ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </datalist>
-                        <small id="santri-info" class="form-text text-muted">Ketik angka NIS untuk melihat daftar santri.</small>
+                        <input type="text" class="form-control" id="nama_santri_input" autocomplete="off" required placeholder="Ketik nama depan santri...">
+                        <?php
+                        $santriPayload = array_map(static fn($s) => [
+                            'id' => (string)($s['id_santri'] ?? ''),
+                            'nama' => (string)($s['nama_santri'] ?? ''),
+                            'nis' => (string)($s['nis'] ?? '-'),
+                            'kelas' => (string)($s['kelas'] ?? '-'),
+                        ], $santriList);
+                        ?>
+                        <div id="santri-suggestions"
+                             class="list-group position-absolute w-100 shadow-sm"
+                             style="z-index: 1055; max-height: 200px; overflow-y: auto; display: none;"
+                             data-santri="<?= htmlspecialchars(json_encode($santriPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>"></div>
+                        <small id="santri-info" class="form-text text-muted">Ketik nama depan santri, lalu klik nama yang sesuai.</small>
                     </div>
                     <div class="mb-3">
                         <label for="surah" class="form-label">Surah</label>
@@ -196,6 +180,7 @@ $escape = static function ($value) {
 </div>
 
 <div id="guru-kegiatan-config"
+     data-santri-mode="nama"
      data-form-id="formHafalan"
      data-title-id="modalHafalanLabel"
      data-id-field="id_hafalan"

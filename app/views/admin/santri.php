@@ -143,8 +143,7 @@ $escape = static function ($value) {
                         <select class="form-select" id="id_ortu" name="id_ortu" required>
                             <option value="">-- Pilih Orang Tua --</option>
                             <?php foreach ($ortuList as $ortu): ?>
-                                <?php $sudahTerpakai = isset($ortuTerpakai[(int) ($ortu['id_user'] ?? 0)]); ?>
-                                <option value="<?= $escape($ortu['id_user'] ?? '') ?>" data-parent-assigned="<?= $sudahTerpakai ? 'true' : 'false' ?>"<?= $sudahTerpakai ? ' hidden disabled' : '' ?>>
+                                <option value="<?= $escape($ortu['id_user'] ?? '') ?>">
                                     <?= $escape($ortu['nama_lengkap'] ?? '') ?> (<?= $escape($ortu['username'] ?? '') ?>)
                                 </option>
                             <?php endforeach; ?>

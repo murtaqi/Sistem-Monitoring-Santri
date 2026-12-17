@@ -10,9 +10,8 @@ $records = $data['records'] ?? [];
 $rekap = $data['rekap'] ?? ['Hadir' => 0, 'Izin' => 0, 'Sakit' => 0, 'Alpha' => 0];
 $grandTotal = (int)($data['grand_total'] ?? 0);
 
-$queryParams = $_GET;
-unset($queryParams['url'], $queryParams['export']);
-$exportQuery = http_build_query($queryParams);
+$exportHref = BASEURL . '/Admin/exportLaporanAbsensi/' . urlencode($tglAwal) . '/' . urlencode($tglAkhir)
+    . ($idGuru !== '' && $idGuru !== null ? '/' . urlencode((string)$idGuru) : '');
 ?>
 <p class="breadcrumb no-print">Laporan <span aria-hidden="true">/</span> Laporan Absensi Santri</p>
 <h1>Laporan Absensi Santri</h1>
@@ -20,7 +19,7 @@ $exportQuery = http_build_query($queryParams);
 
 <section class="card mb-4 no-print" aria-label="Filter laporan absensi">
     <div class="p-4">
-        <form method="GET" action="<?= BASEURL ?>/Admin/laporanAbsensi" class="row g-3 align-items-end">
+        <form method="POST" action="<?= BASEURL ?>/Admin/laporanAbsensi" class="row g-3 align-items-end">
             <div class="col-md-3">
                 <label for="tgl_awal" class="form-label">Tanggal Awal</label>
                 <input type="date" id="tgl_awal" name="tgl_awal" class="form-control" value="<?= $escape($tglAwal) ?>" required>
@@ -50,7 +49,7 @@ $exportQuery = http_build_query($queryParams);
 <?php if (!empty($records)): ?>
     <div class="d-flex gap-2 mb-3 no-print">
         <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">Print</button>
-        <a class="btn btn-outline-success btn-sm" href="<?= BASEURL ?>/Admin/laporanAbsensi?<?= $exportQuery ?>&export=csv">Export CSV</a>
+        <a class="btn btn-outline-success btn-sm" href="<?= $exportHref ?>">Export CSV</a>
     </div>
 
     <section class="card" aria-labelledby="laporan-absensi-title">

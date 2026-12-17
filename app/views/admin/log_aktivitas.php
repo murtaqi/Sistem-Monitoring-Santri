@@ -14,7 +14,7 @@ $jenisList = ['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT'];
 
 <section class="card mb-4" aria-label="Pencarian log aktivitas">
     <div class="p-4">
-        <form method="GET" action="<?= BASEURL ?>/Admin/logAktivitas" class="row g-3 align-items-end">
+        <form method="POST" action="<?= BASEURL ?>/Admin/logAktivitas" class="row g-3 align-items-end">
             <div class="col-md-5">
                 <label for="keyword" class="form-label">Cari</label>
                 <input type="text" id="keyword" name="keyword" class="form-control" placeholder="user, modul, atau keterangan..." value="<?= $escape($keyword) ?>">

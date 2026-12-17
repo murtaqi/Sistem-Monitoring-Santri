@@ -9,6 +9,7 @@ $totalSantri = (int)($data['total_santri'] ?? 0);
 $totalHafalan = (int)($data['total_hafalan'] ?? 0);
 $totalPelanggaranBelumSelesai = (int)($data['total_pelanggaran_belum_selesai'] ?? 0);
 
+$exportHref = BASEURL . '/Admin/exportLaporanSantri' . ($kelasDipilih !== '' ? '/' . urlencode($kelasDipilih) : '');
 ?>
 <p class="breadcrumb no-print">Laporan <span aria-hidden="true">/</span> Laporan Kondisi Santri</p>
 <h1>Laporan Kondisi Santri</h1>
@@ -16,7 +17,7 @@ $totalPelanggaranBelumSelesai = (int)($data['total_pelanggaran_belum_selesai'] ?
 
 <section class="card mb-4 no-print" aria-label="Filter laporan santri">
     <div class="p-4">
-        <form method="GET" action="<?= BASEURL ?>/Admin/laporanSantri" class="row g-3 align-items-end">
+        <form method="POST" action="<?= BASEURL ?>/Admin/laporanSantri" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label for="kelas" class="form-label">Filter Kelas</label>
                 <select id="kelas" name="kelas" class="form-select">
@@ -36,6 +37,10 @@ $totalPelanggaranBelumSelesai = (int)($data['total_pelanggaran_belum_selesai'] ?
     </div>
 </section>
 
+<div class="d-flex gap-2 mb-3 no-print">
+    <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">Print</button>
+    <a class="btn btn-outline-success btn-sm" href="<?= $exportHref ?>">Export CSV</a>
+</div>
 
 <section class="card" aria-labelledby="laporan-santri-title">
     <div class="card-heading">

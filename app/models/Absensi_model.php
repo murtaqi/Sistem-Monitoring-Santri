@@ -9,7 +9,7 @@
         }
 
         public function getAll($idGuru = null){
-            $sql = 'SELECT santri.*, absensi.* FROM ' . $this->table . ' JOIN santri ON santri.id_santri = absensi.id_santri';
+            $sql = 'SELECT santri.*, absensi.*, users.nama_lengkap AS nama_guru FROM ' . $this->table . ' JOIN santri ON santri.id_santri = absensi.id_santri LEFT JOIN users ON users.id_user = absensi.id_guru';
             if ($idGuru !== null) {
                 $sql .= ' WHERE absensi.id_guru = :id_guru';
             }
@@ -104,6 +104,32 @@
             $this->db->query('DELETE FROM ' . $this->table . ' WHERE id_absensi = :id_absensi AND id_guru = :id_guru');
             $this->db->bind(':id_absensi', (int) $idAbsensi);
             $this->db->bind(':id_guru', (int) $idGuru);
+            $this->db->execute();
+            return $this->db->rowCount();
+        }
+
+        public function getById($idAbsensi){
+            $this->db->query('SELECT * FROM ' . $this->table . ' WHERE id_absensi = :id_absensi LIMIT 1');
+            $this->db->bind(':id_absensi', (int) $idAbsensi);
+            return $this->db->single();
+        }
+
+        public function updateAbsensiAdmin($data){
+            $catatan = isset($data['catatan']) && trim((string) $data['catatan']) !== '' ? trim((string) $data['catatan']) : null;
+            $this->db->query('UPDATE ' . $this->table . ' SET id_santri = :id_santri, id_guru = :id_guru, tanggal = :tanggal, status_kehadiran = :status_kehadiran, catatan = :catatan WHERE id_absensi = :id_absensi');
+            $this->db->bind(':id_santri', (int) $data['id_santri']);
+            $this->db->bind(':id_guru', (int) $data['id_guru']);
+            $this->db->bind(':tanggal', $data['tanggal']);
+            $this->db->bind(':status_kehadiran', $data['status_kehadiran']);
+            $this->db->bind(':catatan', $catatan);
+            $this->db->bind(':id_absensi', (int) $data['id_absensi']);
+            $this->db->execute();
+            return $this->db->rowCount();
+        }
+
+        public function deleteAbsensiAdmin($idAbsensi){
+            $this->db->query('DELETE FROM ' . $this->table . ' WHERE id_absensi = :id_absensi');
+            $this->db->bind(':id_absensi', (int) $idAbsensi);
             $this->db->execute();
             return $this->db->rowCount();
         }
