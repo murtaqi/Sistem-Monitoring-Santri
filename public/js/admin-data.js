@@ -13,101 +13,163 @@ document.addEventListener('DOMContentLoaded', () => {
     const roleValue = configEl.dataset.role || '';
     const fieldMap = JSON.parse(configEl.dataset.fieldMap || '{}');
 
-    const namaInput = document.getElementById('nama_santri_input');
-    const suggestionsBox = document.getElementById('santri-suggestions');
-    const idSantriField = document.getElementById('id_santri');
-    const santriInfo = document.getElementById('santri-info');
-    const santriList = suggestionsBox
-        ? JSON.parse(suggestionsBox.dataset.santri || '[]')
-        : [];
-    const santriById = new Map();
-    santriList.forEach(s => {
-        if (s.id) santriById.set(String(s.id), s);
-    });
-
-    const renderNamaSuggestions = query => {
-        if (!suggestionsBox) return;
-        const kw = query.trim().toLocaleLowerCase('id');
-        if (kw === '') {
-            suggestionsBox.innerHTML = '';
-            suggestionsBox.style.display = 'none';
-            return;
-        }
-
-        const matches = santriList
-            .filter(s => s.nama.toLocaleLowerCase('id').includes(kw))
-            .sort((a, b) => {
-                const aStarts = a.nama.toLocaleLowerCase('id').startsWith(kw) ? 0 : 1;
-                const bStarts = b.nama.toLocaleLowerCase('id').startsWith(kw) ? 0 : 1;
-                return aStarts - bStarts || a.nama.localeCompare(b.nama, 'id');
-            });
-
-        suggestionsBox.innerHTML = '';
-        if (matches.length === 0) {
-            const emptyItem = document.createElement('div');
-            emptyItem.className = 'list-group-item text-muted small';
-            emptyItem.textContent = 'Nama santri tidak ditemukan.';
-            suggestionsBox.appendChild(emptyItem);
-            suggestionsBox.style.display = 'block';
-            return;
-        }
-
-        matches.forEach(s => {
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'list-group-item list-group-item-action py-2 px-3 text-start';
-
-            const nameEl = document.createElement('div');
-            nameEl.className = 'fw-semibold';
-            nameEl.textContent = s.nama;
-
-            const metaEl = document.createElement('small');
-            metaEl.className = 'text-muted';
-            metaEl.textContent = `NIS: ${s.nis} • Kelas ${s.kelas}`;
-
-            item.appendChild(nameEl);
-            item.appendChild(metaEl);
-            item.addEventListener('click', () => {
-                if (namaInput) namaInput.value = s.nama;
-                if (idSantriField) idSantriField.value = s.id;
-                if (santriInfo) {
-                    santriInfo.textContent = `Terpilih: ${s.nama} (NIS: ${s.nis} - Kelas ${s.kelas})`;
-                    santriInfo.className = 'form-text text-success fw-semibold';
-                }
-                suggestionsBox.style.display = 'none';
-            });
-            suggestionsBox.appendChild(item);
+    const initAutocomplete = ({ inputEl, boxEl, hiddenEl, infoEl, list, defaultText, pickText, notFoundText, getMeta, matchFn }) => {
+        const byId = new Map();
+        list.forEach(item => {
+            if (item.id) byId.set(String(item.id), item);
         });
-        suggestionsBox.style.display = 'block';
-    };
+        if (!inputEl || !boxEl) {
+            return { byId, reset: () => {}, setById: () => {}, validateSubmit: () => true };
+        }
 
-    if (santriMode === 'nama' && namaInput) {
-        namaInput.addEventListener('input', () => {
-            if (idSantriField) idSantriField.value = '';
-            if (santriInfo) {
-                if (namaInput.value.trim() === '') {
-                    santriInfo.textContent = 'Ketik nama depan santri, lalu klik nama yang sesuai.';
-                    santriInfo.className = 'form-text text-muted';
+        const renderList = query => {
+            const kw = query.trim().toLocaleLowerCase('id');
+            if (kw === '') {
+                boxEl.innerHTML = '';
+                boxEl.style.display = 'none';
+                return;
+            }
+            const matches = list
+                .filter(item => matchFn(item, kw))
+                .sort((a, b) => {
+                    const aStarts = a.nama.toLocaleLowerCase('id').startsWith(kw) ? 0 : 1;
+                    const bStarts = b.nama.toLocaleLowerCase('id').startsWith(kw) ? 0 : 1;
+                    return aStarts - bStarts || a.nama.localeCompare(b.nama, 'id');
+                });
+
+            boxEl.innerHTML = '';
+            if (matches.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'list-group-item text-muted small';
+                emptyItem.textContent = notFoundText;
+                boxEl.appendChild(emptyItem);
+                boxEl.style.display = 'block';
+                return;
+            }
+
+            matches.forEach(itemData => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action py-2 px-3 text-start';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'fw-semibold';
+                nameEl.textContent = itemData.nama;
+
+                const metaEl = document.createElement('small');
+                metaEl.className = 'text-muted';
+                metaEl.textContent = getMeta(itemData);
+
+                item.appendChild(nameEl);
+                item.appendChild(metaEl);
+                item.addEventListener('click', () => {
+                    inputEl.value = itemData.nama;
+                    if (hiddenEl) hiddenEl.value = itemData.id;
+                    if (infoEl) {
+                        infoEl.textContent = `Terpilih: ${itemData.nama} (${getMeta(itemData)})`;
+                        infoEl.className = 'form-text text-success fw-semibold';
+                    }
+                    boxEl.style.display = 'none';
+                });
+                boxEl.appendChild(item);
+            });
+            boxEl.style.display = 'block';
+        };
+
+        inputEl.addEventListener('input', () => {
+            if (hiddenEl) hiddenEl.value = '';
+            if (infoEl) {
+                if (inputEl.value.trim() === '') {
+                    infoEl.textContent = defaultText;
+                    infoEl.className = 'form-text text-muted';
                 } else {
-                    santriInfo.textContent = 'Pilih salah satu nama santri dari daftar di bawah.';
-                    santriInfo.className = 'form-text text-warning';
+                    infoEl.textContent = pickText;
+                    infoEl.className = 'form-text text-warning';
                 }
             }
-            renderNamaSuggestions(namaInput.value);
+            renderList(inputEl.value);
         });
 
-        namaInput.addEventListener('focus', () => {
-            if (namaInput.value.trim() !== '' && (!idSantriField || !idSantriField.value)) {
-                renderNamaSuggestions(namaInput.value);
+        inputEl.addEventListener('focus', () => {
+            if (inputEl.value.trim() !== '' && (!hiddenEl || !hiddenEl.value)) {
+                renderList(inputEl.value);
             }
         });
 
         document.addEventListener('click', e => {
-            if (suggestionsBox && e.target !== namaInput && !suggestionsBox.contains(e.target)) {
-                suggestionsBox.style.display = 'none';
+            if (e.target !== inputEl && !boxEl.contains(e.target)) {
+                boxEl.style.display = 'none';
             }
         });
-    }
+
+        return {
+            byId,
+            reset: () => {
+                if (hiddenEl) hiddenEl.value = '';
+                inputEl.value = '';
+                boxEl.style.display = 'none';
+                if (infoEl) {
+                    infoEl.textContent = defaultText;
+                    infoEl.className = 'form-text text-muted';
+                }
+            },
+            setById: id => {
+                const found = byId.get(String(id || ''));
+                if (hiddenEl) hiddenEl.value = id || '';
+                inputEl.value = found ? found.nama : '';
+                boxEl.style.display = 'none';
+                if (infoEl) {
+                    if (found) {
+                        infoEl.textContent = `Terpilih: ${found.nama} (${getMeta(found)})`;
+                        infoEl.className = 'form-text text-success fw-semibold';
+                    } else {
+                        infoEl.textContent = defaultText;
+                        infoEl.className = 'form-text text-muted';
+                    }
+                }
+            },
+            validateSubmit: (e, errorMsg) => {
+                if (!hiddenEl || !hiddenEl.value) {
+                    e.preventDefault();
+                    if (infoEl) {
+                        infoEl.textContent = errorMsg;
+                        infoEl.className = 'form-text text-danger fw-semibold';
+                    }
+                    inputEl.focus();
+                    return false;
+                }
+                return true;
+            }
+        };
+    };
+
+    const santriSuggestionsBox = document.getElementById('santri-suggestions');
+    const santriAuto = initAutocomplete({
+        inputEl: santriMode === 'nama' ? document.getElementById('nama_santri_input') : null,
+        boxEl: santriSuggestionsBox,
+        hiddenEl: document.getElementById('id_santri'),
+        infoEl: document.getElementById('santri-info'),
+        list: santriSuggestionsBox ? JSON.parse(santriSuggestionsBox.dataset.santri || '[]') : [],
+        defaultText: 'Ketik nama depan santri, lalu klik nama yang sesuai.',
+        pickText: 'Pilih salah satu nama santri dari daftar di bawah.',
+        notFoundText: 'Nama santri tidak ditemukan.',
+        getMeta: s => `NIS: ${s.nis} • Kelas ${s.kelas}`,
+        matchFn: (s, kw) => s.nama.toLocaleLowerCase('id').includes(kw)
+    });
+
+    const ortuSuggestionsBox = document.getElementById('ortu-suggestions');
+    const ortuAuto = initAutocomplete({
+        inputEl: document.getElementById('nama_ortu_input'),
+        boxEl: ortuSuggestionsBox,
+        hiddenEl: document.getElementById('id_ortu'),
+        infoEl: document.getElementById('ortu-info'),
+        list: ortuSuggestionsBox ? JSON.parse(ortuSuggestionsBox.dataset.ortu || '[]') : [],
+        defaultText: 'Ketik nama atau username orang tua, lalu klik yang sesuai.',
+        pickText: 'Pilih salah satu orang tua dari daftar di bawah.',
+        notFoundText: 'Nama orang tua tidak ditemukan.',
+        getMeta: o => `Username: ${o.username}`,
+        matchFn: (o, kw) => o.nama.toLocaleLowerCase('id').includes(kw) || (o.username || '').toLocaleLowerCase('id').includes(kw)
+    });
 
     // Validate strings so leading zeroes and short contact numbers stay intact.
     const numericFields = !isUserMode && form
@@ -159,15 +221,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setAvailableParents('');
             clearNumericErrors();
             if (idField) idField.value = '';
-            if (santriMode === 'nama') {
-                if (idSantriField) idSantriField.value = '';
-                if (namaInput) namaInput.value = '';
-                if (suggestionsBox) suggestionsBox.style.display = 'none';
-                if (santriInfo) {
-                    santriInfo.textContent = 'Ketik nama depan santri, lalu klik nama yang sesuai.';
-                    santriInfo.className = 'form-text text-muted';
-                }
-            }
+            if (santriMode === 'nama') santriAuto.reset();
+            if (ortuSuggestionsBox) ortuAuto.reset();
             const tanggalEl = document.getElementById('tanggal');
             if (tanggalEl) tanggalEl.value = new Date().toISOString().slice(0, 10);
 
@@ -199,20 +254,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (santriMode === 'nama') {
-                const santriId = btn.dataset.idSantri || '';
-                const santri = santriById.get(String(santriId));
-                if (idSantriField) idSantriField.value = santriId;
-                if (namaInput) namaInput.value = santri ? santri.nama : '';
-                if (suggestionsBox) suggestionsBox.style.display = 'none';
-                if (santriInfo) {
-                    if (santri) {
-                        santriInfo.textContent = `Terpilih: ${santri.nama} (NIS: ${santri.nis} - Kelas ${santri.kelas})`;
-                        santriInfo.className = 'form-text text-success fw-semibold';
-                    } else {
-                        santriInfo.textContent = 'Ketik nama depan santri, lalu klik nama yang sesuai.';
-                        santriInfo.className = 'form-text text-muted';
-                    }
-                }
+                santriAuto.setById(btn.dataset.idSantri || '');
+            }
+            if (ortuSuggestionsBox) {
+                ortuAuto.setById(btn.dataset.ortu || '');
             }
 
             if (isUserMode) {
@@ -234,14 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (form && santriMode === 'nama') {
         form.addEventListener('submit', e => {
-            if (!idSantriField || !idSantriField.value) {
-                e.preventDefault();
-                if (santriInfo) {
-                    santriInfo.textContent = 'Silakan ketik dan klik nama santri dari daftar terlebih dahulu.';
-                    santriInfo.className = 'form-text text-danger fw-semibold';
-                }
-                if (namaInput) namaInput.focus();
-            }
+            santriAuto.validateSubmit(e, 'Silakan ketik dan klik nama santri dari daftar terlebih dahulu.');
+        });
+    }
+    if (form && ortuSuggestionsBox) {
+        form.addEventListener('submit', e => {
+            ortuAuto.validateSubmit(e, 'Silakan ketik dan klik nama orang tua dari daftar terlebih dahulu.');
         });
     }
 

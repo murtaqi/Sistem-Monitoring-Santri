@@ -138,16 +138,22 @@ $escape = static function ($value) {
                         <label for="target_juz" class="form-label">Target Juz</label>
                         <input type="number" class="form-control" id="target_juz" name="target_juz" min="1" max="30" placeholder="1 - 30">
                     </div>
-                    <div class="mb-3">
-                        <label for="id_ortu" class="form-label">Orang Tua / Wali</label>
-                        <select class="form-select" id="id_ortu" name="id_ortu" required>
-                            <option value="">-- Pilih Orang Tua --</option>
-                            <?php foreach ($ortuList as $ortu): ?>
-                                <option value="<?= $escape($ortu['id_user'] ?? '') ?>">
-                                    <?= $escape($ortu['nama_lengkap'] ?? '') ?> (<?= $escape($ortu['username'] ?? '') ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                    <div class="mb-3 position-relative">
+                        <label for="nama_ortu_input" class="form-label">Orang Tua / Wali</label>
+                        <input type="hidden" id="id_ortu" name="id_ortu">
+                        <input type="text" class="form-control" id="nama_ortu_input" autocomplete="off" required placeholder="Ketik nama atau username orang tua...">
+                        <?php
+                        $ortuPayload = array_map(static fn($o) => [
+                            'id' => (string)($o['id_user'] ?? ''),
+                            'nama' => (string)($o['nama_lengkap'] ?? ''),
+                            'username' => (string)($o['username'] ?? ''),
+                        ], $ortuList);
+                        ?>
+                        <div id="ortu-suggestions"
+                             class="list-group position-absolute w-100 shadow-sm"
+                             style="z-index: 1055; max-height: 200px; overflow-y: auto; display: none;"
+                             data-ortu="<?= htmlspecialchars(json_encode($ortuPayload, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>"></div>
+                        <small id="ortu-info" class="form-text text-muted">Ketik nama atau username orang tua, lalu klik yang sesuai.</small>
                     </div>
                     <div class="mb-3">
                         <label for="kontak" class="form-label">Kontak Orang Tua</label>
